@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>入金確認</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <!-- <div style="height:10px;"></div> -->
+
+
+  <div class="flex-row-start"
+    style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+      <div class="flex-row-start">
+        <div>
+          <div class="item-title">入金状況：</div>
+          <select id="nyukin_status"
+            style="width: 150px;height: 26px;"
+            onchange="mod_nyukin_status();"></select>
+        </div>
+
+        <div style="margin-left: 10px;">
+          <div class="item-title">入金方式：</div>
+          <select id="nyukin_kbn"
+            style="width: 150px;height: 26px;"
+            onchange="getNyukinConfirmingList();">
+            <option></option>
+          </select>
+        </div>
+
+        <!-- <div style="margin-left: 10px;">
+          <div class="item-title">入金期間：</div>
+          <select id="nyukin_kbn"
+            style="width: 150px;height: 26px;"
+            onchange="getNyukinConfirmingList()">
+            <option></option>
+          </select>
+        </div> -->
+
+        <!-- <div class="flex-row-start margin-t10">
+          <a class="f1 fw-7">会員登録日</a>
+          <div id="cust_regi_date" style="display: none;">
+            <input id="cust_regi_date_1" type="date"
+              style="height:20px;font-size:14px;margin-left:10px;"></input>～
+            <input id="cust_regi_date_2" type="date"
+              style="height:20px;font-size:14px;"></input>
+          </div>
+          <input type="checkbox" id="cust_regi_date_none"
+            name="lian_cust_regi_date_none" checked
+            style="transform: scale(1.5); margin: 5px;margin-left:10px;"
+            onchange="mod_cust_regi_date_none('');">
+          <label id="label_cust_regi_date_none"
+            for="cust_regi_date_none">指定しない</label>
+        </div> -->
+
+      </div>
+      <div style="height:10px;"></div>
+
+      <!-- 顧客CD -->
+      <!-- <div class="item-title">顧客：</div> -->
+      <div class="flex-row-start">
+        <input id="key_cust_cd" type="text" placeholder="顧客CD"
+          style="width: 145px;height:20px;font-size:16px;"
+          onclick="this.select()"></input>
+        <a id="idNyukinMachiCustCdClear"
+          style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="nyukinMachiCustCdClear();">←戻す
+        </a>
+
+        <!-- 顧客名 -->
+        <!-- <div class="item-title">顧客名：</div> -->
+        <input id="key_cust_name" type="text" placeholder="顧客名"
+          style="width: 240px;height:20px;font-size:16px;margin-left: 10px;"
+          onclick="this.select()"></input>
+        <a id="idNyukinMachiCustNameClear"
+          style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="nyukinMachiCustNameClear();">←戻す
+        </a>
+
+        <!-- 請求書番号 -->
+        <!-- <div class="item-title">請求書番号：</div> -->
+        <input id="key_seikyusyo_no" type="text" placeholder="請求書番号"
+          style="width: 240px;height:20px;font-size:16px;margin-left: 10px;"
+          onclick="this.select()"></input>
+        <a id="idSeikyusyoNoClear"
+          style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="nyukinSeikyusyoNoClear();">←戻す
+        </a>
+      </div>
+      <div style="height:10px;"></div>
+
+
+
+
+      <div>
+        <div class="item-title">入金日（入金済）：</div>
+        <div class="flex-row-start" id="nyukin_date_area" style="display: none;">
+          <input id="nyukin_day_1" type="date" style="height:22px;font-size:14px;"></input>
+          <div style="margin: 0 10px;">～</div>
+          <input id="nyukin_day_2" type="date" style="height:22px;font-size:14px;"></input>
+        </div>
+        <input type="checkbox" id="nyukin_date_none" checked
+          style="transform: scale(1.5); margin: 5px;margin-left:10px;"
+          onchange="mod_nyukin_date_none('');">
+        <label for="nyukin_date_none">指定しない</label>
+      </div>
+
+
+      <!-- <div style="height: 5px;"></div> -->
+      <!-- 発注合計金額 -->
+      <!-- <div id="siire_hackin_total" class="flex-row-start" style="font-weight: bold;"></div>
+      <div style="height: 5px;"></div> -->
+
+    </div>
+    <div style="width: 20px;"></div>
+
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" style="height:30px; width:150px;"
+        onclick="getNyukinConfirmingList();">検　索</div>
+    </div>
+    <!-- <div style="width: 50px;"></div> -->
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="nyukinConfirminglist" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <div id="popupOverlay" class="popup-overlay">
+    <div class="popup-window">
+      <span class="popup-close" onclick="hidePopup()">×</span>
+      <div id="popupContent"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  // 入金状況
+  var nyukin_status_list = JSON.parse(sessionStorage.getItem('nyukin_status_list'));
+  var html = ``;
+  for(var i = 0; i < nyukin_status_list.length; i++) {
+    html += `<option value="${nyukin_status_list[i].kbn}">${nyukin_status_list[i].kbnname}</option>`;
+  }
+  document.getElementById('nyukin_status').innerHTML = html;
+
+  // 入金区分
+  var nyukin_kbn_list = JSON.parse(sessionStorage.getItem('nyukin_kbn_list'));
+  const id_nyukin_kbn = document.getElementById('nyukin_kbn');
+  nyukin_kbn_list.forEach(kbn => {
+    const option = document.createElement('option');
+    option.textContent = kbn.kbnname;
+    id_nyukin_kbn.appendChild(option);
+  });
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getNyukinConfirmingList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

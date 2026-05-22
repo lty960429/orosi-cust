@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>仕入MasterCSV取込画面</title>
+    <link rel="icon" type="image/png" href="../img/site_icon.png">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        #dropbox {
+            width: 50%;
+            height: 100px;
+            /* line-height: 100px; */
+            text-align: center;
+            border: 2px dashed #999;
+            border-radius: 5px;
+            background: lightpink;
+            color: #666;
+            margin: auto;
+            padding: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #outbox {
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            margin: auto;
+        }
+
+        #fileUpload {
+            position: absolute;
+            left: 0px;
+            font-size: 60px;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+    <style type="text/css">
+        /*opacity 是设置遮罩透明度的，可以自己调节 */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #938f8f;
+            opacity: 0.6;
+            z-index: 15000;
+        }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 33px;
+            height: 33px;
+            margin-top: -15px;
+            margin-left: -15px;
+        }
+
+        #loading p {
+            position: absolute;
+            top: 55%;
+            left: 48%;
+            width: 33px;
+            height: 33px;
+            margin-top: -15px;
+            margin-left: -15px;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+</head>
+
+<body>
+    <div id="div_header"></div>
+    <div style="height:50px;"></div>
+
+    
+    
+    <div id="outbox" style="display: flex; flex-direction: column; justify-content: center;text-align: center;">
+        <div id="dropbox">
+            <input id="fileUpload" type="file" accept=".csv">
+            <span>クリックして選択するか、CSVファイルをこの領域にドラッグ アンド ドロップする。</span>
+        </div>
+        <div style=" display: block;">
+            <p id='selectedFile'></p>
+            <button type="button" id="btnUpload" onclick="clickButton()" 
+                class="startimportbtn">取込開始</button>
+            <p id="uploadResult"></p>
+        </div>
+        <p id="data"></p>
+    </div>
+
+    <!-- working mask. -->
+    <div id="loading" style="display: none; flex-direction: column;justify-content: center;align-items: center;">
+        <img alt="" src="../img/upload.svg">
+        <div style="height: 20px;"></div>
+        <div style="margin-top: 50px;color: white;">取込中</div>
+    </div>
+
+    <script>
+        var dropbox, fileUpload;
+
+        dropbox = document.getElementById("dropbox");
+        dropbox.addEventListener("dragenter", dragenter, false);
+        dropbox.addEventListener("dragover", dragover, false);
+        dropbox.addEventListener("dragleave", dragleave, false);
+        dropbox.addEventListener("drop", drop, false);
+
+        fileUpload = document.getElementById("fileUpload");
+        fileUpload.addEventListener("change", updateName, false)
+
+        // 目标进入drop区域
+        function dragenter(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#666'
+        }
+        // 目标位于drop区域上方
+        function dragover(e) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+        // 目标离开drop区域
+        function dragleave(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fbfbfb';
+        }
+        // 目标在drop区域被释放/放置（松开鼠标）
+        function drop(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fbfbfb';
+
+            var dt = e.dataTransfer;
+            var files = dt.files;
+
+            if (files.length > 0) {
+                document.getElementById('selectedFile').innerText = files[0].name;
+                document.getElementById('fileUpload').files = files;
+                showUploadTips("");
+            }
+        }
+
+        function updateName() {
+            console.log("files[0]:", this.files[0]);
+            document.getElementById('selectedFile').innerText =
+                (this.files.length > 0 ? this.files[0].name : "")
+            showUploadTips("");
+        }
+        // 点击上传文件后的方法
+        function readFile() {
+            handleFiles(this.files);
+        }
+        function clickButton() {
+            var elements = document.getElementById('fileUpload')
+            if (elements && elements.files) {
+                handleFiles(elements.files)
+            }
+        }
+
+        function showUploading(bVisible) {
+            var ele = document.getElementById('loading');
+            ele && (ele.style.display = bVisible ? 'flex' : 'none')
+        }
+
+        function handleFiles(files) {
+            console.log(files)
+            if (files.length == 0) {
+                // alert("取込ファイルを選択してください。")
+                showUploadTips("取込ファイルを選択してください。")
+                return;
+            } else {
+                showUploadTips("");
+            }
+            showUploading(true)
+
+            // try to send.
+            var mem_info = sessionStorage.getItem('mem_info');
+            let apiurl = "";
+            if(envKbn=="prod") {
+                apiurl = "https://g3hmi4yoiuupqvt5hfv5cni37u0ekeyc.lambda-url.ap-northeast-1.on.aws/";
+            } else {
+                apiurl = "https://7yk42frx34l2uq6efyvlmn7zxa0opstr.lambda-url.ap-northeast-1.on.aws/";
+            }
+
+            var data = new FormData();
+            data.append("filekbn", "siire");
+            data.append("filename", files[0]);
+            data.append("name", files[0].name)
+            data.append("mem_info", mem_info);
+
+            $.ajax({
+                // action: "save_csv",
+                url: apiurl + "?user_id=" + JSON.parse(mem_info).user_id,
+                type: 'POST',
+                data: data,
+                cache: false,
+                processData: false,
+                contentType: false,
+                success: (data, status, xhr) => {
+                    // console.log("jquery success");
+                    // console.log(data);
+                    // console.log(status);
+                    // console.log(xhr);
+
+                    showUploadTips("取込が正常に完了しました。")
+                    document.getElementById('selectedFile').innerText = "";
+                    document.getElementById('fileUpload').value = "";
+                    
+                    // 仕入先MasterCSV確認画面へ遷移
+                    goto_mst_siire_csv();
+
+                },
+                error: (xhr, status, err) => {
+                    // console.log("jquery error");
+                    // console.log(xhr);
+                    // console.log(status);
+                    // console.log(err);
+
+                    showUploadTips("取込時にエラーが発生しました。")
+                },
+                complete: (xhr, status) => {
+                    // console.log("jquery complete");
+                    // console.log(xhr);
+                    // console.log(status);
+
+                    hideLoading();
+                }
+            });
+        }
+
+        function showUploadTips(msg) {
+            var ele = document.getElementById('uploadResult');
+            if (ele) {
+                ele.innerText = msg;
+            }
+        }
+
+        function hideLoading() {
+            setTimeout(() => {
+                showUploading(false)
+            }, 1000);
+        }
+
+    </script>
+
+    <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+    <div id="div_footer"></div>
+</footer>
+<script type="text/javascript">checkLogin("","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

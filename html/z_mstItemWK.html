@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品MasterCSV取込確認画面</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite;padding: 5px 10px;">
+    <div>
+      <!-- 取込日時 -->
+      <div class="flex-row-start">
+        <div class="item-title">取込日時</div>
+        <select id="key_import_datetime" style="width: 247px;height: 21px;">
+          <option></option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="mstitemcsvlist_search();">検　索</div> 
+    </div><div style="width: 100px;"></div>
+    
+    <!-- 一括反映 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="allselected_mod_to_item();">一括反映</div>
+    </div><div style="width: 50px;"></div>
+
+    <!-- 一括削除 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="allselected_del_from_itemwk();">一括削除</div> 
+    </div><div style="width: 50px;"></div>
+
+    <!-- CSV取込 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newitem_csv();">CSV取込</div> 
+    </div>
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="mstitemlist_wk"></div>
+  <div style="height: 100px;"></div>
+  
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("z_mstItemWK","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

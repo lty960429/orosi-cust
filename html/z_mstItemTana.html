@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自社在庫棚卸</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    
+      <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+        <div class="col00 bg-light-g flexLayout padding20 just-between align-center">
+          <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+            <div>
+              <div class="item-title">対象仕入先</div>
+              <select id="key_siire_cd" type="text" 
+                onchange="itemtana_siire_changed();"
+                style="width: 250px;height: 32px;padding: 0 10px;"></select>
+            </div>
+
+            <div class="ml-5">
+              <div class="item-title">対象Brand</div>
+              <select id="key_brand_cd" type="text" 
+                onchange="itemtana_search();"
+                style="width: 200px;height: 32px;padding: 0 10px;"></select>
+            </div>
+
+            <div class="ml-10 margin-t20">
+              <input type="checkbox" id="tana_mi_only" name="tana_mi_only" 
+                style="transform: scale(1.5); margin-right: 5px;" 
+                onchange="itemtana_search();" checked >
+              <label id="label_tana_mi_only" for="tana_mi_only">棚卸未完了のみを表示</label>
+            </div>
+          </div>
+
+          <!-- 検索 -->
+          <div class="flexLayout just-end margin-t10" style="width: 150px; gap:10px;">
+            <div class="actionbtn" onclick="itemtana_search();">検　索</div> 
+          </div>
+          <div class="flexLayout just-end margin-t10 margin-l10" style="width: 150px; gap:10px;">
+            <div class="actionbtn" onclick="itemtana_start();">棚卸開始</div> 
+          </div>
+
+        </div>
+
+        
+      </div>
+      
+      
+    
+
+    <div class="lg-content">
+      <div class="page-layout">
+        <!-- 検索結果 -->
+        <div class="col00 lg-table">
+          <table id="itemtanalist" class="f2 stickyTable col00"></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("itemtana_search","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

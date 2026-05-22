@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通知一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <style>
+    /* 余白を上書き（このPageのみ） */
+    #siderbar-placeholder.keijiban-no-gap {
+      gap: 0 !important;
+    }
+    #siderbar-placeholder.keijiban-no-gap .tabArea.keijiban-tab-no-margin {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding: 0 !important;
+    }
+    #siderbar-placeholder.keijiban-no-gap .keijiban-filter-no-margin {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    #siderbar-placeholder.keijiban-no-gap .keijiban-content-no-margin {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    #siderbar-placeholder.keijiban-no-gap .keijiban-content-no-margin .content {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    #siderbar-placeholder.keijiban-no-gap .keijiban-content-no-margin .page-layout {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+  </style>
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <input id="mode_kbn" type="text" style="display: none;" value=""></input>
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start keijiban-no-gap">
+      <div class="tabArea keijiban-tab-no-margin">
+        <input type="radio" name="tab_name" id="tab_keijiban" checked>
+        <label class="tab_class" for="tab_keijiban">通知一覧</label>
+        <input type="radio" name="tab_name" id="tab_notification">
+        <label class="tab_class" for="tab_notification">通知設定</label>
+      </div>
+
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center keijiban-filter-no-margin" id="filter_area">
+        <div class="flexLayout just-content col00"><div id="pageTitle"></div> 
+      </div>
+      <div id="search_area_1" class="col00 flexLayout layout-wrap">
+        <!-- 通知元 -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">通知元</div>
+          <input id="sender" type="text" class="searchInput" onclick="this.select();" oninput="updateResetButtonDisplay('sender', 'senderclear');"></input>
+          <a id="senderclear" class="actionbtn backBtn" style="background: #EC467E; display: none;"
+            onclick="keijibanClearSender();">←Reset
+          </a>
+        </div>
+
+        <!-- 通知先 -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">通知先</div>
+          <input id="receiver" type="text" class="searchInput" onclick="this.select();" oninput="updateResetButtonDisplay('receiver', 'receiverclear');"></input>
+          <a id="receiverclear" class="actionbtn backBtn" style="background: #EC467E; display: none;"
+            onclick="keijibanClearReceiver();">←Reset
+          </a>
+        </div>
+
+        <!-- 既読/未読 -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">既読状態</div>
+          <select id="read_status" class="searchSelect">
+            <option value="">全部</option>
+            <option value="01">既読</option>
+            <option value="02">未読</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="search_area_2" style="width: 100%;" class="flexLayout just-end margin-t30">
+        <div id="schedule_btn" class="actionbtn" onclick="openSchedulePopup();" style="margin-right: 10px; display: none;">スケジュール設定</div>
+        <div id="search_btn" class="actionbtn" onclick="keijiban_search();">検　索</div> 
+      </div>
+      </div>
+
+      <div class="content_class keijiban-content-no-margin" id="content_keijiban" style="display: block;">
+        <div class="content lg-content mx-auto">
+          <div class="page-layout">
+            <div class="col00 lg-table">
+              <div class="f2 stickyTable col00" id="msgList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content_class keijiban-content-no-margin" id="content_notification" style="display: none;">
+        <div class="content lg-content mx-auto">
+          <div class="page-layout">
+            <div class="col00 lg-table">
+              <div class="f2 stickyTable col00" id="notificationList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP　MAIL送信用 -->
+  <input type="checkbox" id="pop-up_mail">
+  <div class="overlay_mail">
+    <div class="window_mail">
+      <label class="close" for="pop-up_mail">×</label>
+      <div id="popuppage_mail" class="flex-row-left" style="flex-wrap: wrap; line-height: 35px;font-size:18px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP スケジュール設定 -->
+  <input type="checkbox" id="pop-up_schedule" style="display: none;">
+  <div class="overlay_schedule" style="display: none;">
+    <div class="window" id="pop-up-window-schedule" style="width: 1000px; max-width: 90%; max-height: 90%; overflow-y: auto;">
+      <div class="close" onclick="closeSchedulePopup();" style="cursor: pointer; z-index: 1000; position: absolute; top: 20px; right: 20px; background: red; border-radius: 50vh; width: 50px; height: 50px; line-height: 50px; text-align: center; color: #fff; font-size: 30px;">×</div>
+      <div style="width: 100%; padding: 20px; padding-top: 50px;">
+        <!-- 第一行：三个时间选择器 -->
+        <div class="flexLayout layout-wrap" style="margin-bottom: 20px; gap: 20px;">
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">開始時間</div>
+            <input id="schedule_datetime_from" type="datetime-local" class="searchInput" style="width: 100%;"></input>
+          </div>
+
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">終了時間</div>
+            <input id="schedule_datetime_to" type="datetime-local" class="searchInput" style="width: 100%;"></input>
+          </div>
+
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">通知時間</div>
+            <input id="schedule_notify_time" type="datetime-local" class="searchInput" style="width: 100%;"></input>
+          </div>
+        </div>
+
+        <!-- 第二行：部門、循環方式、提示方式 -->
+        <div class="flexLayout layout-wrap" style="margin-bottom: 20px; gap: 20px;">
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">部門</div>
+            <select id="schedule_department" class="searchSelect" multiple style="width: 100%; height: 100px;"></select>
+          </div>
+
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">循環方式</div>
+            <select id="schedule_repeat" class="searchSelect" style="width: 100%;">
+              <option value="">選択してください</option>
+              <option value="01">時</option>
+              <option value="02">日</option>
+              <option value="03">月</option>
+              <option value="04">年</option>
+            </select>
+          </div>
+
+          <div class="inputArea" style="position: relative; flex: 1; min-width: 280px;">
+            <div class="item-title">通知方式</div>
+            <select id="schedule_notify_type" class="searchSelect" style="width: 100%;">
+              <option value="">選択してください</option>
+              <option value="01">ポップアップ</option>
+              <option value="02">通知一覧</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3行目：通知件名 -->
+        <div class="inputArea" style="position: relative; margin-bottom: 20px; width: 100%;">
+          <div class="item-title">通知件名</div>
+          <input id="schedule_notify_title" type="text" class="searchInput" style="width: 100%;"></input>
+        </div>
+
+        <!-- 4行目：通知内容 -->
+        <div class="inputArea" style="position: relative; margin-bottom: 20px; width: 100%;">
+          <div class="item-title">通知内容</div>
+          <!-- リッチテキストツールバー -->
+          <div style="border: 1px solid #ccc; border-bottom: none; padding: 5px; background: #f5f5f5; display: flex; gap: 5px; align-items: center;">
+            <button type="button" onclick="formatText('bold');" style="padding: 5px 10px; cursor: pointer; border: 1px solid #ccc; background: white;" title="太字">
+              <strong>B</strong>
+            </button>
+            <button type="button" onclick="formatText('italic');" style="padding: 5px 10px; cursor: pointer; border: 1px solid #ccc; background: white;" title="斜体">
+              <em>I</em>
+            </button>
+            <button type="button" onclick="formatText('underline');" style="padding: 5px 10px; cursor: pointer; border: 1px solid #ccc; background: white; text-decoration: underline;" title="下線">
+              U
+            </button>
+            <div style="width: 1px; height: 20px; background: #ccc; margin: 0 5px;"></div>
+            <input type="color" id="textColorPicker" onchange="formatText('foreColor', this.value);" style="width: 30px; height: 30px; cursor: pointer; border: 1px solid #ccc;" title="文字色" value="#000000">
+            <input type="color" id="bgColorPicker" onchange="formatText('backColor', this.value);" style="width: 30px; height: 30px; cursor: pointer; border: 1px solid #ccc;" title="背景色" value="#ffffff">
+          </div>
+          <!-- リッチテキスト入力欄 -->
+          <div id="schedule_notify_content" contenteditable="true" class="searchInput" style="width: 100%; height: 250px; resize: vertical; border: 1px solid #ccc; padding: 10px; overflow-y: auto; background: white; min-height: 250px;"></div>
+        </div>
+
+        <div style="width: 100%; padding-right: 16px; padding-bottom: 16px;" class="flexLayout just-end margin-t30">
+          <div class="actionbtn" onclick="closeSchedulePopup();" style="margin-right: 10px; background: #999;">キャンセル</div>
+          <div class="actionbtn" onclick="submitSchedule();">登録</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+<script>
+  // 発注日
+  // var today = new Date();
+  // today.setMonth(today.getMonth() + 13);
+  // var yyyy2 = today.getFullYear();
+  // var mm2 = ("0" + today.getMonth()).slice(-2);
+  // var dd2 = ("0" + today.getDate()).slice(-2);
+  // document.getElementById("hachu_day2").value = yyyy2 + '-' + mm2 + '-' + dd2;
+
+  // var today_start = new Date();
+  // var today_before_n = new Date();
+  // today_before_n.setMonth(today_start.getMonth() - 2);//2ヶ月前
+  // var yyyy1 = today_before_n.getFullYear();
+  // var mm1 = ("0" + (today_before_n.getMonth() + 1)).slice(-2);
+  // var dd1 = ("0" + today_before_n.getDate()).slice(-2);
+  // document.getElementById("hachu_day1").value = (yyyy1-0) + '-' + mm1 + '-' + dd1;
+
+  // 初期表示
+  function initTabs() {
+    var tabKeijiban = document.getElementById("tab_keijiban");
+    if (tabKeijiban && tabKeijiban.checked) {
+      document.getElementById("content_keijiban").style.display = "block";
+      document.getElementById("content_notification").style.display = "none";
+      document.getElementById("schedule_btn").style.display = "none";
+      // 検索ボタンを表示
+      var searchBtn = document.getElementById("search_btn");
+      if (searchBtn) {
+        searchBtn.style.display = "";
+      }
+      // 検索条件エリアを表示
+      var searchArea1 = document.getElementById("search_area_1");
+      if (searchArea1) {
+        searchArea1.style.display = "";
+      }
+      var searchArea2 = document.getElementById("search_area_2");
+      if (searchArea2) {
+        searchArea2.style.display = "";
+      }
+      // Resetボタン表示制御
+      updateResetButtonDisplay('sender', 'senderclear');
+      updateResetButtonDisplay('receiver', 'receiverclear');
+      // pageTitle更新
+      var pageTitleElement = document.getElementById("pageTitle");
+      if (pageTitleElement) {
+        pageTitleElement.textContent = "通知一覧";
+      }
+    } else {
+      document.getElementById("content_keijiban").style.display = "none";
+      document.getElementById("content_notification").style.display = "block";
+      document.getElementById("schedule_btn").style.display = "block";
+      // 検索ボタンを非表示
+      var searchBtn = document.getElementById("search_btn");
+      if (searchBtn) {
+        searchBtn.style.display = "none";
+      }
+      // 検索条件エリアを非表示（スケジュール設定のみ表示）
+      var searchArea1 = document.getElementById("search_area_1");
+      if (searchArea1) {
+        searchArea1.style.display = "none";
+      }
+      var searchArea2 = document.getElementById("search_area_2");
+      if (searchArea2) {
+        searchArea2.style.display = "";
+      }
+      // pageTitle更新
+      var pageTitleElement = document.getElementById("pageTitle");
+      if (pageTitleElement) {
+        pageTitleElement.textContent = "通知設定";
+      }
+    }
+  }
+
+  // Resetボタン表示制御
+  function updateResetButtonDisplay(inputId, buttonId) {
+    var inputElement = document.getElementById(inputId);
+    var buttonElement = document.getElementById(buttonId);
+    if (inputElement && buttonElement) {
+      buttonElement.style.display = (inputElement.value.trim() == "" ? "none" : "");
+    }
+  }
+
+  // タブ切替
+  document.getElementById("tab_keijiban").addEventListener("change", function() {
+    if (this.checked) {
+      document.getElementById("content_keijiban").style.display = "block";
+      document.getElementById("content_notification").style.display = "none";
+      document.getElementById("schedule_btn").style.display = "none";
+      // 検索ボタンを表示
+      var searchBtn = document.getElementById("search_btn");
+      if (searchBtn) {
+        searchBtn.style.display = "";
+      }
+      // 検索条件エリアを表示
+      var filterArea = document.getElementById("filter_area");
+      if (filterArea) {
+        filterArea.style.display = "";
+      }
+      var searchArea1 = document.getElementById("search_area_1");
+      if (searchArea1) {
+        searchArea1.style.display = "";
+      }
+      var searchArea2 = document.getElementById("search_area_2");
+      if (searchArea2) {
+        searchArea2.style.display = "";
+      }
+      // pageTitle更新
+      var pageTitleElement = document.getElementById("pageTitle");
+      if (pageTitleElement) {
+        pageTitleElement.textContent = "通知一覧";
+      }
+    }
+  });
+
+  document.getElementById("tab_notification").addEventListener("change", function() {
+    if (this.checked) {
+      document.getElementById("content_keijiban").style.display = "none";
+      document.getElementById("content_notification").style.display = "block";
+      document.getElementById("schedule_btn").style.display = "block";
+      // 検索ボタンを非表示
+      var searchBtn = document.getElementById("search_btn");
+      if (searchBtn) {
+        searchBtn.style.display = "none";
+      }
+      // 検索条件エリアを非表示（スケジュール設定のみ表示）
+      var filterArea = document.getElementById("filter_area");
+      if (filterArea) {
+        filterArea.style.display = "";
+      }
+      var searchArea1 = document.getElementById("search_area_1");
+      if (searchArea1) {
+        searchArea1.style.display = "none";
+      }
+      var searchArea2 = document.getElementById("search_area_2");
+      if (searchArea2) {
+        searchArea2.style.display = "";
+      }
+      // pageTitle更新
+      var pageTitleElement = document.getElementById("pageTitle");
+      if (pageTitleElement) {
+        pageTitleElement.textContent = "通知設定";
+      }
+      // 「通知設定」タブ表示時にData取得
+      if (typeof getMsgRules === 'function') {
+        getMsgRules();
+      }
+    }
+  });
+
+  // Page読み込み時に初期化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTabs);
+  } else {
+    initTabs();
+  }
+</script>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMsgList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

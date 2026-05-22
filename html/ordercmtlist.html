@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注文確認一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel="stylesheet" href="../css/cp.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" 
+    style="padding:75px 00px 50px 260px;">
+    
+		<div id="content_message" class="content"
+      style="margin-left: 20px;">
+			<div class="tipMessage">
+				<ul style="padding-left: 20px; text-align: left;">
+					<li style="display: list-item;">社内で注文ベースの状況確認や、情報共有、作業依頼等を行う場所です。</li>
+					<li style="display: list-item;">情報を一括管理するため、この場所以外（Wechatなど）に詳細内容を記載しないようにする。ただし、確認催促はOKです。</li>
+        </ul>
+			</div>
+			<div class="flexLayout layout-wrap margin-t10 just-between">
+        <div class="messageLeft">
+          <div class="t-right">
+            <a id="" class="f1 font-purle point fw-b" onclick="resetMsgListCpCond();">Reset</a>
+          </div>
+          <div class="flexLayout layout-wrap margin-b10">
+            <div class="f2 searchArea" style="width: 50%;">CP区分
+              <select name="month" id="msg_list_cp_kbn" style="width: 95%;margin-top: 5px;"
+                onchange="getMessageCP();"></select>
+            </div>
+            <div class="f2 searchArea" style="width: 50%;">CP Status
+              <select name="statu" id="msg_list_cp_status" style="width: 95%;margin-top: 5px;"
+                onchange="getMessageCP();"></select>
+            </div>
+          </div>
+          <div class="campaignList" id="order_cmt_list"></div>
+        </div>
+
+        <div class="messageRight">
+          <!-- <div id="guimi_app_talk" class="rightContent"> -->
+
+            <div id="cp_cmt_cpobo_kbn" style="display: none;"></div>
+            <div id="cp_cmt_cp_cd" style="display: none;"></div>
+            <div id="cp_cmt_obo_id" style="display: none;"></div>
+            <div id="tophistory"></div>
+            <div id="history" style="overflow-y: scroll;height:250px;">
+              ssdsdsd<br>
+              sdksjdksd<br>
+              sdksjdksdsd<br>
+              sdjsdjs<br>
+              <br>
+              sdksjdksd<br>
+              sdksjdksdsd<br>
+              ssdsdsd<br>
+              ssdsdsd<br>
+              <br>
+              sdksjdksd<br>
+              sdksjdksdsd<br>
+              ssdsdsd<br>
+              ssdsdsd<br>
+              <br>
+              sdksjdksd<br>
+              sdksjdksdsd<br>
+              ssdsdsd<br>
+              ssdsdsd<br>
+            </div>
+      
+            <textarea id="noteTalk" contenteditable="true" 
+              placeholder="ここにメモかスクリーンショットをいれてください。" 
+              class="talk"></textarea>
+      
+            <div style="width: 100%;display: flex;flex-wrap: nowrap;justify-content: space-between;">
+              <input type="file" accept="image/*" 
+                id="cp_cmt_photoUpload" style="display: none;" 
+                onchange="file_up(7, 0);">
+              <label id="cp_cmt_photoUpload_label" for="cp_cmt_photoUpload" class="actionbtn">
+                画像選択</label>
+              <button id="sendTalk" class="actionbtn">送信</button>
+            </div>
+      
+          <!-- </div> -->
+            
+        </div>
+      </div>
+		</div>
+
+
+  </div>
+
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id ="pop-up-window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getOrderCmtList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+</html>

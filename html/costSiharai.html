@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>経費一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;gap:20px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+  
+      <div class="flexc">
+        <div class="item-title">計上年月</div>
+        <div>
+          <input type="month" class="searchInput" style="width: 100px;" id="anken_hi_month1_key" onchange="anken_hi_search();">～
+          <input type="month" class="searchInput" style="width: 100px;" id="anken_hi_month2_key" onchange="anken_hi_search();">
+        </div>
+      </div>
+
+      <div class="flexc margin-l10">
+        <div class="item-title">計上部署</div>
+        <div>
+          <select id="anken_busyo_cd_key" class="select" 
+            style="margin-left: 2px; height: 38px; padding-right: 20px;"
+            onchange="anken_hi_search();"></select>
+        </div>
+      </div>
+
+      <div style="position: relative;margin-left: 10px;">
+        <div class="item-title">支払先</div>
+        <div class="flexLayout">
+          <select id="anken_si_cd_key" 
+            class="searchSelect margin-r10" style="width: 200px;"
+            onchange="anken_hi_search();"></select>
+          <input type="text" id="anken_si_name_key" style="width: 100px;"
+            onblur="anken_hi_search();"></input>
+        </div>
+      </div>
+
+      <div class="flexc margin-l10">
+        <div class="item-title">状態</div>
+        <div>
+          <select id="anken_siharai_status_key" class="select" 
+            style="margin-left: 2px; height: 38px; padding-right: 20px;"
+            onchange="anken_hi_search();"></select>
+        </div>
+      </div>
+
+      <!-- 検索 -->
+      <div class="flexLayout col00 just-end margin-t10" style="gap: 10px; ">
+        
+        <div class="flexr align-center">
+          <div class="actionbtn" onclick="anken_hi_search();">検　索</div> 
+          <div class="actionbtn" 
+            style="background-color: #62aed7;margin-left: 10px;" 
+            onclick="open_Siharai_pop(1);">銀行csv出力</div>
+
+          <a onclick="reset_anken_hi_search()" 
+            class="btn link" style="margin-left:0.5rem;">Reset</a>
+        </div>
+
+        <div class="actionbtn" 
+          style="background-color: #62aed7;margin-left: 100px;" 
+          onclick="goto_mst_siharai();">支払先登録</div>
+
+        <div class="actionbtn" 
+          style="margin-left: 20px;" 
+          onclick="before_edit_anken_hi_info(-1);">経費登録</div> 
+
+        <!-- <div class="actionbtn" onclick="downItakuList();" 
+          style="background: #979797;">一覧出力</div> 
+        <div class="actionbtn radius10" onclick="addSiharaiSk();" 
+          style="background: #61C3CC;">委託先登録</div> 
+        <div class="actionbtn radius10" onclick="import_uri_data();" 
+          style="background: #61C3CC;">売上取込</div>  
+        <div class="actionbtn radius10" id="btn_regi_return_data" onclick="regi_return_data();" 
+          style="background: #61C3CC;">返却登録</div> 
+        <div class="actionbtn radius10" id="btn_save_return_data" onclick="save_return_data_prev();" 
+          style="display: none;">返却保存</div>  -->
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="lg-content">
+    <div class="page-layout">
+      <!-- 検索結果 -->
+      <div class="col00 lg-table">
+        <div class="f2 stickyTable col00" id="anken_hi_list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id="popuppage_window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("anken_hi_search","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+<!-- <script type="text/javascript" src="../js/uploadfile.js"></script> -->
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrandMaster登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    
+  <div class="content lg-content mx-auto">
+    <div class="page-layout">
+      <!-- タイトル -->
+      <div id="layout-change" class="page-layout">
+        <div class="content-header bg-light-g f6 padding20 flexLayout layout-wrap just-content col00">
+        <div id="mstBrandTitle" >BrandMaster登録</div>
+         <!-- TIP -->
+         <div class="tipmessage f1" style="margin-bottom: 10px;">
+          <i class='bx bx-message-alt-error' ></i> ※新しいBrandを登録する際には、まず【Brand新規登録】をクリックしてBrand情報を追加してください。
+        </div>
+      </div>
+
+          <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start noshowshire">
+            <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+      
+              <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center" style="width: 70%;">
+                <!-- Brand名 -->
+                <div class="inputArea" style="width: 210px;">
+                  <div class="item-title">Brand名</div>
+                  <input class="searchInput" id="key_brand_name" type="text" style="width: 180px;">
+                </div>
+                <!-- 分類 -->
+                <div class="inputArea" style="width:150px; margin-right: 20px;">
+                  <div class="item-title">分類</div>
+                  <select id="key_brand_kbn" style="height: 36px;padding: 0 10px; width:150px"></select>
+                </div>
+                
+                <!-- Maker -->
+                <div class="inputArea" style=" width: 250px; margin-right: 10px;">
+                  <div class="item-title">Maker</div>
+                  <select id="key_brand_maker" style="height: 36px;padding: 0 10px; width: 250px;"></select>
+                </div>
+                <!-- 仕入先 -->
+                <div class="inputArea">
+                  <div class="item-title">仕入先</div>
+                  <select id="key_brand_siire" style="height: 36px;padding: 0 10px;width: 250px;"></select>
+                </div>
+              </div>
+
+              <!-- 検　索 -->
+              <div class="inputArea flexLayout just-end align-center" style="width: 30%;">
+                <button type="submit" class="actionbtn"
+                  onclick="sessionStorage.removeItem('mstBrandlist'); mstbrandlist_search();" 
+                  style="cursor:pointer;">
+                  検　索
+                </button>
+                  <a onclick="reset_serch_list('4')" class="btn link" style="margin-left:0.5rem;">
+                  Reset
+                </a>
+              </div>
+            </div>
+        </div>
+          
+          
+            <!-- 無効・公開 -->
+        <div class="col00 font-black f3 fw-b padding20 flexLayout layout-wrap just-content align-center">
+          <div>
+          <a style="color:#000; cursor: pointer;" class="f3 font-gray noshowshire btn" id="kokai_num" onclick="kokaiListOn();">公開</a>
+          <span class="noshowshire">｜</span>
+          <a class="f3 font-gray noshowshire btn" id="hikokai_num" onclick="hikokaiListOn();">非公開</a></div>
+          <!-- 新規登録 -->
+          <div class="flexLayout layout-wrap just-content align-center">
+              
+            <div onclick="mst_category_tag_list_search(true);" 
+            class="bg-gray radius10 t-center font-w btn margin-r10 noshowshire" style="height: 40px; width: 150px; line-height: 40px;">
+            Category管理
+          </div>
+          <div onclick="mst_category_tag_list_search(false);" 
+          class="bg-gray radius10 t-center font-w btn margin-r10 noshowshire" style="height: 40px; width: 150px; line-height: 40px;">
+          Tag管理
+        </div>
+        <div onclick="goto_mst_brand();" id="brandListbtn"
+          class="bg-Lgray font-black radius10 t-center font-w btn noshowshire" style="height: 40px; width: 300px; line-height: 40px; display: none;">
+          Brand一覧
+        </div>
+        <div onclick="newbrand_add();" id="brandNewAdd"
+              class="bg-emerald radius10 t-center font-w btn" style="height: 40px; width: 150px; line-height: 40px;">
+              Brand新規登録
+            </div>
+          </div>
+        </div>
+        
+        <div id="table-layout-change" class="col00 lg-table">
+          <table class="f2 stickyTable col00" id="mstbracattaglist">
+          </table>
+        </div>
+        <div id="kategoritag_new" class="col30 flexLayout layout-wrap lg-addsidebar" style="padding: 0 20px;">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id ="pop-up-window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMstBrand", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>商品仮登録</title>
+    <link rel="icon" type="image/png" href="../img/site_icon.png">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/style_2.css">
+
+    <style>
+    
+    </style>
+
+    <style type="text/css">
+        /*opacity 是设置遮罩透明度的，可以自己调节 */
+        
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" 
+        crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" 
+        href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/ui/trumbowyg.colors.min.css"
+        integrity="sha512-vw0LMar38zTSJghtmUo0uw000TBbzhsxLZkOgXZG+U4GYEQn+c+FmVf7glhSZUQydrim3pI+/m7sTxAsKhObFA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+    
+</head>
+
+<body>
+    <div id="div_header"></div>
+
+    <div class="flexLayout layout-wrap col00 mx-auto" 
+        style="padding:75px 00px 0px 260px;">
+        <div class="col00 bg-Lgray padding20 " id="productCSVArea">
+            <div class="flexLayout margin-b10 just-content">
+                <div id="pageTitle"></div>
+                <div style="width: calc(100% - 170px); margin-left: 20px;" class="f1">
+                    <div class="fw-b f3">注意事項</div>
+                    <div class="col00 flexLayout align-center">
+                        <span class="fw-b">1.本Pageよりダウンロードする「商品登録CSV」のみ商品を登録することができますので、他のファイルを利用しないでください。</span>
+                    </div>
+                    <div class="col00 flexLayout align-center">
+                        <span class="fw-b">2.一度登録した商品は、二重登録しないでください。</span>
+                    </div>
+                </div> 
+            </div>
+            <!-- TIP -->
+            <div class="tipmessage layout-wrap f2" style="line-height: 26px;">
+                <div class="col00">
+                    <span class="fw-b">Step 1.</span>以下のCSV商品登録テンプレートを
+                    <a class="link" onclick="dl_csv_format();">ダウンロード</a>
+                    してください。
+                </div>
+                <div class="col00">
+                    <span class="fw-b">Step 2.</span>必要な情報（BrandID、商品名、商品CDなど）を入力し、保存した後に「Upload」をクリックしてください。
+                </div>
+                <div class="col00">
+                    <span class="fw-b">Step 3.</span>商品情報を編集したい場合は、商品仮登録一覧より該当商品を選択し、編集してください。
+                </div>
+                <div class="col00">
+                    <span class="fw-b">Step 4.</span>商品画像は商品一覧より一枚ずつ登録してください。「商品登録CSV」より商品画像登録はできません。
+                </div>
+        
+                <div id="outbox" style="display: flex; flex-direction: column; justify-content: center;text-align: center; width: 100%;">
+                    <div id="dropbox">
+                        <input id="fileUpload" type="file" accept=".csv">
+                        <span id="tipNote">ここにCSVファイルをクリック<br/>またはドラッグ＆ドロップして選択してください。</span>
+                        <div>
+                            <a id='selectedFile'></a>
+                            <div id="removeFile" style="display: none;"
+                                class="paddingSbtn bg-pink font-w margin-t10 btn f2">削除
+                            </div>
+                        </div>
+                    </div>
+                    <div style=" display: block; margin: 0 auto;">
+                        <button type="button" id="productRead" 
+                            onclick="startImport()"
+                        class="actionbtn">商品仮登録を開始する</button>
+                    </div>
+                </div>  
+            </div>
+            
+            <div class="col00 lg-table margin-t10" id="productKariList">
+                <table style="width: 100%;" class="f2 stickyTable col00">
+                    <thead>
+                        <tr>
+                            <th style="width:20px;">＃</th>
+                            <th style="width:calc(100% - 640px);">保存した仮登録</th>
+                            <th style="width:120px;">商品数</th>
+                            <th style="width:200px;">保存者</th>
+                            <th style="width:120px;">保存/提出日時</th>
+                            <th style="width:200px;">取込状態</th>
+                            <th style="width:100px;">操作</th>          
+                        </tr>
+                    </thead>
+                    <tbody id="itemCSVList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col00 lg-table" id="productKari" style="display: none;">
+            <table style="width: 100%; padding-bottom: 150px;" class="f2 stickyTable col00">
+                <thead>
+                    <tr>
+                        <th style="width:20px;">＃</th>
+                        <th style="width:120px;">EyeCatch画像</th>
+                        <th style="width:100px;">Brand名</th>
+                        <th style="width:calc(100% - 830px);">商品情報</th>
+                        <th style="width:200px;">上代価格</th>
+                        <!-- <th style="width:200px;">発注掛け率</th> -->
+                        <th style="width:200px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="itemCSVDetail"></tbody>
+            </table>
+
+            <div class="temporaryRegister">
+                <div type="button" id="temporaryRegisterButton" onclick="checkCsvDetail();"
+                    class="bg-purple font-w btn paddingBbtn f3 fw-b" 
+                    style="display: inline;">Dataをチェック</div>
+
+                <!-- <div type="button" id="temporarySaveButton" 
+                    class="bg-gray font-w btn paddingBbtn f3 fw-b" 
+                    style="display: inline; margin-left: 50px;">保存する</div> -->
+
+                <div type="button" id="returnToListButton" onclick="gotoCsvList();"
+                    class="bg-gray font-w btn paddingBbtn f3 fw-b" 
+                    style="display: inline; margin-left: 50px;">CSV一覧に戻る</div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- working mask. -->
+    <div id="loading" style="display: none; flex-direction: column;justify-content: center;align-items: center;">
+        <img alt="" src="../img/upload.svg">
+        <div style="height: 20px;"></div>
+        <div style="margin-top: 50px;color: white;">取込中</div>
+    </div>
+
+    <script>
+        var dropbox, fileUpload;
+        let selectedFile = null;
+
+        dropbox = document.getElementById("dropbox");
+        dropbox.addEventListener("dragenter", dragenter, false);
+        dropbox.addEventListener("dragover", dragover, false);
+        dropbox.addEventListener("dragleave", dragleave, false);
+        dropbox.addEventListener("drop", drop, false);
+
+        fileUpload = document.getElementById("fileUpload");
+        fileUpload.addEventListener("change", updateName, false)
+
+        // 目标进入drop区域
+        function dragenter(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#414141'
+        }
+        
+        // 目标位于drop区域上方
+        function dragover(e) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+        
+        // 目标离开drop区域
+        function dragleave(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fff';
+        }
+        
+        //简单的函数来检查文件扩展名是否为.csv
+        function isValidCSVFile(file) {
+            return file.type === 'text/csv' || file.name.endsWith('.csv');
+        }
+
+        // 目标在drop区域被释放/放置（松开鼠标）
+        function drop(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fbfbfb';
+
+            var dt = e.dataTransfer;
+            var files = dt.files;
+
+            if (files.length > 0 && isValidCSVFile(files[0])) {
+                selectedFile = files[0];
+                document.getElementById('selectedFile').innerText = files[0].name;
+                document.getElementById('fileUpload').files = files;
+                document.getElementById('removeFile').style.display = 'inline';
+            } else {
+                showErrorTip("指定されたCSVファイルをUploadしてください。");
+                selectedFile = null;
+            }
+        }
+
+        function updateName() {
+            var file = this.files[0];
+            if (file && isValidCSVFile(file)) {
+                selectedFile = file;
+                document.getElementById('selectedFile').innerText = file.name;
+                document.getElementById('removeFile').style.display = 'inline';
+
+            } else {
+                showErrorTip("指定されたCSVファイルをUploadしてください。");
+                selectedFile = null;
+            }
+        }
+
+        // 显示错误提示的函数
+        function showErrorTip(message) {
+            var tipNote = document.getElementById('tipNote');
+            tipNote.innerHTML = `<div class="font-pink f2 fw-b">${message}<br/>3秒後戻る</div>`;
+            
+            setTimeout(function() {
+                tipNote.innerHTML = 'ここにCSVファイルをクリック<br/>またはドラッグ＆ドロップして選択してください。';
+            }, 3000);
+         }
+
+        // 点击上传文件后的方法
+        function readFile() {
+            handleFiles(this.files);
+        }
+
+        function startImport() {
+            var elements = document.getElementById('fileUpload');
+            if (!elements || !elements.files || elements.files.length === 0) {
+                alert("CSVファイルを選択してください。");
+                return;
+            }
+
+            const file = elements.files[0];
+            const targetHeader = iteminfo_csv_title.replace(/"/g, "").trim();
+
+            // 读取方法封装
+            function readAndCheck(encoding, nextEncoding) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    const contents = e.target.result;
+                    const lines = contents.split(/\r?\n/).map(line => line.trim());
+                    if (!lines || lines.length === 0) {
+                        if (nextEncoding) {
+                            readAndCheck(nextEncoding);
+                        } else {
+                            alert("CSVフォーマットが不正のため、登録できません。");
+                        }
+                        return;
+                    }
+
+                    // 清洗表头
+                    const csvHeader = lines[0]
+                        .replace(/^\ufeff/g, "")
+                        .replace(/^\ufffe/g, "")
+                        .replace(/"/g, "")
+                        .trim();
+
+                    console.log("【编码】", encoding, "【表头】", csvHeader);
+
+                    // 匹配成功
+                    if (csvHeader === targetHeader) {
+                        // 检查数据行
+                        if (!lines[1] || lines[1].trim() === "") {
+                            alert("CSVDataに商品行はありません。");
+                            return;
+                        }
+
+                        let item_cnt = 0;
+                        for (let i = 1; i < lines.length; i++) {
+                            const line = lines[i];
+                            if (line.includes('4500100100101') ||
+                                line.includes('4500100100102') ||
+                                line.trim() === '') continue;
+                            item_cnt++;
+                        }
+
+                        if (item_cnt === 0) {
+                            alert("CSVDataに商品行はありません。");
+                        } else {
+                            //上传
+                            handleFiles(elements.files);
+                        }
+                    }
+                    // 第一个失败，尝试第二个
+                    else if (nextEncoding) {
+                        readAndCheck(nextEncoding);
+                    }
+                    // 全部失败
+                    else {
+                        alert("CSVフォーマットが不正のため、登録できません。");
+                    }
+                };
+
+                reader.readAsText(file, encoding);
+            }
+
+            readAndCheck("Shift-JIS", "GBK");
+        }
+
+        // function startImport() {
+        //     var elements = document.getElementById('fileUpload')
+        //     if (elements && elements.files) {
+        //         if (elements.files.length > 0) {
+        //             var reader = new FileReader();
+        //             reader.onload = function(e) {
+        //                 var contents = e.target.result;
+        //                 var lines = contents.split('\n').map(line => line.trim());
+        //                 // console.log("contents:", lines);
+        //                 // console.log("iteminfo_csv_title:", iteminfo_csv_title);
+        //                 // console.log("csv_title:", lines[0]);
+        //                 console.log("实际读取的CSV表头（去引号后）:",lines[0].replace(/^\ufeff/g, "").replace(/^\ufffe/g, ""))
+        //                 console.log("代码预期的表头（去引号后）:",iteminfo_csv_title.replace(/"/g, ""))
+        //                 if(lines[0].replace(/^\ufeff/g, "").replace(/^\ufffe/g, "").replace(/"/g, "")==iteminfo_csv_title.replace(/"/g, "")) {
+        //                     if(!lines[1] || lines[1]=="") {
+        //                         alert("CSVDataに商品行はありません。");
+        //                         return;
+        //                     } else {
+        //                         var item_cnt = 0;
+        //                         for(var i = 1; i < lines.length; i++) {
+        //                             if(lines[i].indexOf('4500100100101')>=0 ||
+        //                                 lines[i].indexOf('4500100100102')>=0 ||
+        //                                 lines[i]=='') {
+        //                                 continue;
+        //                             } else {
+        //                                 item_cnt++;
+        //                             }
+        //                         }
+        //
+        //                         if(item_cnt == 0) {
+        //                             alert("CSVDataに商品行はありません。");
+        //                             return;
+        //                         } else {
+        //                             handleFiles(elements.files);
+        //                         }
+        //                     }
+        //
+        //                 } else {
+        //                     alert("CSVフォーマットが不正のため、登録できません。");
+        //                     return;
+        //                 }
+        //             };
+        //             reader.readAsText(elements.files[0]);
+        //
+        //         } else {
+        //             alert("CSVファイルを選択してください。")
+        //         }
+        //
+        //
+        //
+        //     }
+        // }
+
+        function showUploading(bVisible) {
+            var ele = document.getElementById('loading');
+            ele && (ele.style.display = bVisible ? 'flex' : 'none')
+        }
+
+        function handleFiles(files) {
+            showUploading(true)
+
+            // try to send.
+            var mem_info = sessionStorage.getItem('mem_info');
+            let apiurl = "";
+            if(envKbn=="prod") {
+                apiurl = "https://g3hmi4yoiuupqvt5hfv5cni37u0ekeyc.lambda-url.ap-northeast-1.on.aws/";
+            } else {
+                // test_lian_upcsv
+                apiurl = "https://7yk42frx34l2uq6efyvlmn7zxa0opstr.lambda-url.ap-northeast-1.on.aws/";
+            }
+
+            var data = new FormData();
+            data.append("filekbn", "item");
+            data.append("filename", files[0]);
+            data.append("name", files[0].name);
+            data.append("mem_info", mem_info);
+            data.append("type_h", "back");//传递值：back代表后台管理，master代表供应商
+            $.ajax({
+                // action: "save_csv",
+                url: apiurl + "?user_id=" + JSON.parse(mem_info).user_id,
+                type: 'POST',
+                data: data,
+                cache: false,
+                processData: false,
+                contentType: false,
+                success: (data, status, xhr) => {
+                    console.log("jquery success");
+                    // console.log(data);
+                    // console.log(status);
+                    // console.log(xhr);
+
+                    // showUploadTips("取込が正常に完了しました。")
+                    document.getElementById('selectedFile').innerText = "";
+                    document.getElementById('fileUpload').value = "";
+                    document.getElementById('removeFile').style.display = 'none';
+
+                    // 商品CSV取込 CSV一覧
+                    importCSVList_search();
+                    
+                    // 商品MasterCSV確認画面へ遷移
+                    // document.getElementById('productCSVArea').style.display = 'none';
+                    // document.getElementById('productKari').style.display = 'block';
+
+                },
+                error: (xhr, status, err) => {
+                    console.log("jquery error");
+                    // console.log(xhr);
+                    // console.log(status);
+                    // console.log(err);
+
+                    alert("取込時にエラーが発生しました。CSV項目の過不足をご確認ください。");
+
+                },
+                complete: (xhr, status) => {
+                    // console.log("jquery complete");
+                    // console.log(xhr);
+                    // console.log(status);
+
+                    hideLoading();
+                }
+            });
+        }
+
+        function showUploadTips(msg) {
+            var ele = document.getElementById('uploadResult');
+            if (ele) {
+                ele.innerText = msg;
+            }
+        }
+
+        function hideLoading() {
+            setTimeout(() => {
+                showUploading(false)
+            }, 1000);
+        }
+
+        document.getElementById('removeFile').addEventListener('click', function() {
+            // 清除文件输入并隐藏#removeFile按钮
+            document.getElementById('fileUpload').value = '';
+            this.style.display = 'none'; // 隐藏删除按钮
+            document.getElementById('selectedFile').innerText = ''; // 清除文件名显示
+            selectedFile = null; // 重置 selectedFile 为 null
+
+            // 如果需要，也可以恢复#dropbox的初始样式
+            var dropbox = document.getElementById('dropbox');
+            dropbox.style = '';
+            // 根据需要添加或删除任何类
+        });
+
+        // CSV一覧に戻る
+        function gotoCsvList() {
+            document.getElementById('productCSVArea').style.display = '';
+            document.getElementById('productKari').style.display = 'none';
+        }
+
+
+    </script>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up">
+    <div class="overlay">
+        <div class="window">
+            <label class="close" for="pop-up">×</label>
+            <div class="popup-content f2" id="messageContainer"></div>
+        </div>
+    </div>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up_progress">
+    <div class="overlay_progress">
+    <div class="window_progress">
+        <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+    </div>
+
+    <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+    <div id="div_footer"></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/trumbowyg.colors.min.js"
+  integrity="sha512-SHpxBJFbCaHlqGpH13FqtSA+QQkQfdgwtpmcWedAXFCDxAYMgrqj9wbVfwgp9+HgIT6TdozNh2UlyWaXRkiurw=="
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+<script type="text/javascript">checkLogin("getImportCSVList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自社在庫棚卸-実施画面</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <!-- <div id="div_header"></div> -->
+  <!-- <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;"> -->
+    
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 t-center bg-black f-white padding10">棚卸実施画面</div>
+      <div class="col00 bg-light-g flexLayout padding20 just-between align-center">
+        
+        <div class="bg-light-g flexLayout layout-wrap padding20 align-center">
+          <div>
+            <div class="item-title" style="width: 250px;">開始日時：
+              <span class="fw-b f3" style="text-decoration: underline;" id="start_dt"></span></div>
+          </div>
+
+          <div class="ml-5">
+            <div class="item-title">開始者：
+              <span class="fw-b f3" style="text-decoration: underline;" id="start_user_name"></span></div>
+          </div>
+
+          <div class="ml-5 flexLayout" id="tana_jan_search_area">
+            <span style="line-height: 30px;">JAN：</span>
+            <input type="text" id="tana_jan_search_key"
+              class="fw-b t-center f3 p5" style="width:150px;"
+              onchange="tana_jan_search();"
+              onclick="this.select();"></input>
+            <span class="f-red ml-10" style="line-height: 30px;" id="tana_jan_msg"></span>
+          </div>  
+        </div>
+
+        <div class="bg-light-g flexLayout layout-wrap padding20 align-center">
+          <div class="ml-5 flexLayout">
+            <input type="checkbox" id="show_tana_detail_sai_only" 
+              style="transform: scale(1.5); margin-right: 5px;" 
+              onchange="itemtanadetail_show();">
+            <label id="label_tana_detail_sai_only" 
+              for="show_tana_detail_sai_only">差異のみを表示</label>
+          </div>
+
+          <!-- 一括確定 -->
+          <div class="flexLayout just-end margin-t10" style="width: 300px; gap:10px;">
+            <div class="actionbtn f1 bg-gray" onclick="itemtana_update(1);" id="tana_save_btn">一時保存</div> 
+            <div class="actionbtn" onclick="itemtana_update(2);" id="tana_end_btn">一括確定</div> 
+          </div>
+        </div>
+
+      </div>
+
+      
+    </div>
+      
+    <div class="lg-content">
+      <div class="page-layout">
+        <!-- 検索結果 -->
+        <div class="col00 lg-table">
+          <table id="itemtanadetaillist" class="f2 col00"></table>
+        </div>
+      </div>
+    </div>
+
+  <!-- </div> -->
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop" onclick="gotoJanInput();">TOPへ</a>
+</body>
+
+<!-- <footer>
+  <div id="div_footer"></div>
+</footer> -->
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("itemtanadetail_search","","");</script>
+<!-- <script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script> -->
+<script type="text/javascript">getDom("tana_jan_search_key").focus();</script>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CategoryMaster登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+  integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite;padding: 5px 10px;">
+    <div>
+      
+      <!-- EventCD -->
+      <div class="flex-row-start">
+        <div class="item-title">CategoryCD</div>
+        <input id="key_category_cd" type="text" class="mst_input_num" style="width: 200px;"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- Event名 -->
+      <div class="flex-row-start">
+        <div class="item-title">Category名</div>
+        <input id="key_category_name" type="text" style="width: 200px;"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 有効フラグ -->
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="yuko_category_flg" name="yuko_category_flg"
+          style="transform: scale(1.5); margin-right: 5px;" onchange="mstcategorylist_search();">
+        <label id="label_yuko_category_flg" for="yuko_category_flg">有効Categoryのみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="mstcategorylist_search();">検　索</div> 
+    </div><div style="width: 100px;"></div>
+    
+    <!-- 新規登録 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newcategory_add();">新規登録</div> 
+    </div><div style="width: 50px;"></div>
+
+    <!-- CSV取込 -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newitem_csv();">CSV取込</div> 
+    </div> -->
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="mstcategorylist"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMstCategory","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

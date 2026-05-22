@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventMaster登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+
+      <!-- EventCD -->
+      <div class="flex-row-start">
+        <div class="item-title">EventCD</div>
+        <input id="key_event_cd" type="text" class="mst_input_num" style="width: 200px;"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- Event名 -->
+      <div class="flex-row-start">
+        <div class="item-title">Event名</div>
+        <input id="key_event_name" type="text" style="width: 200px;"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 有効フラグ -->
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="yuko_event_flg" name="yuko_event_flg"
+          style="transform: scale(1.5); margin-right: 5px;" onchange="msteventlist_search();">
+        <label id="label_yuko_event_flg" for="yuko_event_flg">有効Eventのみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="msteventlist_search();">検　索</div>
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 新規登録 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newevent_add();">新規登録</div>
+    </div>
+    <div style="width: 50px;"></div>
+
+    <!-- CSV取込 -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newitem_csv();">CSV取込</div> 
+    </div> -->
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="msteventlist" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMstEvent", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問合せ一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <input id="mode_kbn" type="text" style="display: none;" value=""></input>
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <!-- <div class="flexLayout just-content col00">
+          <div id="pageTitle"></div> 
+        </div> -->
+
+        <div id="search_area_0" class="col00 flexLayout layout-nowrap" 
+          style="gap:20px;">
+
+          <div id="search_area_10" 
+            style="display: flex; flex-direction: column;">
+
+            <div id="search_area_1" class="col00 flexLayout layout-wrap">
+              <!-- 問合せ処理状態状態 -->
+              <div class="inputArea" style="position: relative;width:150px;">
+                <div class="item-title">処理状態</div>
+                <select id="inq_status" class="searchSelect"></select>
+              </div>
+
+              <!-- 顧客CD -->
+              <div class="inputArea" style="position: relative;width:150px;">
+                <div class="item-title">顧客CD</div>
+                <input id="cust_key_cd" type="text" class="searchInput" onclick="this.select();"></input>
+                <a id="custkeycdclear" class="actionbtn backBtn" style="background: #EC467E;"
+                  onclick="inquiryListClearCustCD();">←Reset
+                </a>
+              </div>
+
+              <!-- 顧客名検索 -->
+              <div class="inputArea" style="position: relative;">
+                <div class="item-title">顧客名</div>
+                <div class="flexLayout">
+                  <input id="cust_key" type="text" 
+                    onblur="getCustList();" class="searchInput" style="width: 80px;" 
+                    onclick="this.select();" ></input>
+                  <select id="cust_cd" class="searchSelect margin-l10 margin-r10" 
+                    style="width: 300px;">
+                    <option></option>
+                  </select></div>
+              </div>
+                
+            </div>
+
+            <div id="search_area_1" class="col00 flexLayout layout-wrap">    
+              <!-- BrandCD -->
+              <div class="inputArea" style="position: relative;width:150px;">
+                <div class="item-title">BrandCD</div>
+                <input id="brand_key_cd" type="text" class="searchInput" onclick="this.select();"></input>
+                <a id="brandkeycdclear" class="actionbtn backBtn" style="background: #EC467E;"
+                  onclick="inquiryListClearBrandCD();">←Reset
+                </a>
+              </div>
+
+              <!-- 仕入先CD -->
+              <div class="inputArea" style="position: relative;width:150px;">
+                <div class="item-title">仕入先CD</div>
+                <input id="siire_key_cd" type="text" class="searchInput" onclick="this.select();"></input>
+                <a id="siirekeycdclear" class="actionbtn backBtn" style="background: #EC467E;"
+                  onclick="inquiryListClearSiireCD();">←Reset
+                </a>
+              </div>
+
+              <!-- 問合せキーワード検索 -->
+              <div class="inputArea" style="position: relative;width: 150px;">
+                <div class="item-title">問合せキーワード</div>
+                <div class="flexLayout">
+                  <input id="inq_key" type="text" 
+                    class="searchInput" style="width: 100%;" 
+                    onclick="this.select();" ></input>
+                  </div>
+              </div>
+
+              <div class="inputArea flexLayout align-center margin-l10 margin-t20" 
+                style="position: relative;width:200px;">
+                <label id="label_inq_kanryo_show_none" for="inq_kanryo_show_none">
+                  <input type="checkbox" id="inq_kanryo_show_none"
+                  style="transform: scale(1.5);" onchange="inquiryList_search();" checked>【処理完了】を非表示
+                </label>
+              </div>
+
+            </div>
+
+            <div id="search_area_2" class="col00 flexLayout layout-wrap margin-t10" style="gap:20px;">
+              <label><input type="radio" id="only_brand_nasi" name="brandarinasi"
+                style="transform: scale(1.5);" 
+                onchange="inquiryList_search();">
+                【営業向け】Brand未整理</label>
+            
+              <label><input type="radio" id="only_brand_ari" name="brandarinasi"
+                style="transform: scale(1.5);" 
+                onchange="inquiryList_search();">
+                【仕入向け】Brand整理済み</label>
+            
+              <label><input type="radio" id="all_brand" name="brandarinasi"
+                style="transform: scale(1.5);" 
+                onchange="inquiryList_search();">
+                【管理向け】両方表示</label>
+              
+            </div>
+          </div>
+
+          <div class="flexLayout align-center">
+            <div class="actionbtn_tight" style="width: 100px;"
+              onclick="inquiryList_search();">検　索</div> 
+          </div>
+
+          <div class="flexLayout align-center">
+            <div id="search_area_20" style="display: flex; flex-direction: column;"></div>
+            <div id="search_area_30" style="display: flex; flex-direction: column;"></div>
+            <div id="search_area_40" style="display: flex; flex-direction: column;"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="content lg-content mx-auto">
+        <div class="page-layout">
+          <!-- 検索結果 -->
+          <div class="col00 lg-table">
+            <div class="f2 stickyTable col00" id="inquirylist"></div>
+          </div>
+        </div>
+      </div>
+  
+    </div>
+  </div>
+
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id ="pop-up-window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" 
+        style="flex-wrap: wrap;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP　MAIL送信用 -->
+  <input type="checkbox" id="pop-up_mail">
+  <div class="overlay_mail">
+    <div class="window_mail">
+      <label class="close" for="pop-up_mail">×</label>
+      <div id="popuppage_mail" class="flex-row-left" style="flex-wrap: wrap; line-height: 35px;font-size:18px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getInquiryList","","");</script>
+<script type="text/javascript">getCustList();</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

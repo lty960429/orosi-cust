@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI助手(会話)</title>
+    <link rel="stylesheet" href="../css/mst_style.css">
+    <link rel="stylesheet" href="../css/style_2.css">
+
+    <style>
+        #app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .link {
+            cursor: pointer;
+            text-decoration: underline;
+            color: blue;
+        }
+
+        .link:hover {
+            color: white;
+        }
+
+        .noshow {
+            display: none;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --user-msg-bg: #2563eb;
+            --bot-msg-bg: #e2e8f0;
+            --user-text: white;
+            --bot-text: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+
+        .flex-row-start {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .flex-row-center {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flex-row-end {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flex-row-bet {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flex-col-start {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .flex-col-center {
+            display: flex;
+            flex-direction: column;
+            justify-content: left;
+            align-items: center;
+            gap: 10px;
+            margin-left: 10px;
+        }
+
+        .flex-col-end {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        /* コピーアイコンのスタイル */
+        .copy-icon {
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-icon:hover {
+            color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+        .copy-icon:active {
+            transform: scale(0.95);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: var(--user-msg-bg);
+            color: var(--user-text);
+            border-bottom-right-radius: 0.25rem;
+            width: 210px;
+        }
+
+        .bot-message .message-content {
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .input-container {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            margin-top: auto; /* ✅ 关键：把自己推到底部 */
+            text-align: center;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        #message-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        #send-button {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        #send-button:hover:not(:disabled) {
+            background: var(--secondary-color);
+        }
+
+        #send-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            /*display: none;*/
+            padding: 0.5rem 1rem;
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .reference-docs {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 0.5rem;
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+
+            .input-container {
+                padding: 0.75rem;
+            }
+
+            #message-input {
+                padding: 0.5rem;
+            }
+
+            #send-button {
+                padding: 0.5rem 1rem;
+            }
+        }
+
+        .el-checkbox:last-of-type {
+            margin-right: 25px !important;
+        }
+
+        .el-upload {
+            width: 100% !important;
+        }
+
+        .el-upload-dragger {
+            width: 100% !important;
+            height: 100% !important;
+            padding-bottom: 15px !important;
+        }
+
+        .el-icon-upload {
+            margin: 10px 0 16px !important;
+        }
+
+        .el-textarea__inner {
+            padding: 5px 10px 10px 0;
+        }
+
+        .chat-box {
+            width: 80%;
+            max-width: 800px;
+        }
+
+        /* 输入区整体样式 */
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            border: 1px solid #e4e4e4;
+            border-radius: 28px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            max-height: 150px;
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            margin-top: auto; /* ✅ 关键：把自己推到底部 */
+            text-align: center;
+        }
+
+        /* 左侧加号按钮 */
+        .plus-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            /*border: 1px solid #ddd;*/
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #666;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-right: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .plus-btn:hover {
+            background-color: #0001;
+        }
+
+        /* 右侧内容区域（图片+输入框） */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        /* 图片预览区（显示在输入框内部顶部） */
+        .preview-area {
+            margin-bottom: 6px;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .image-card {
+            color: #606266;
+            display: block;
+            margin-right: 40px;
+            overflow: hidden;
+            padding-left: 4px;
+            text-overflow: ellipsis;
+            transition: color .3s;
+            white-space: nowrap;
+            width: 100%;
+            text-align: left;
+        }
+
+        .image-card:hover {
+            background-color: #f5f7fa;
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 5px;
+            top: 0;
+            line-height: inherit;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* 文本输入框 */
+        .text-input {
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 30px;
+            max-height: 100px;
+            overflow-y: auto;
+            padding: 4px 0;
+            box-sizing: border-box;
+            border-radius: 10px;
+        }
+
+        .text-input::placeholder {
+            color: #aaa;
+        }
+
+        /* 发送按钮 */
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #000;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .send-btn:hover {
+            background: #333;
+        }
+
+        .load-more-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #eef6ff;
+            color: #409eff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            transition: all 0.3s;
+        }
+
+        .load-more-bar:hover {
+            background: #d4e4ff;
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .disabled {
+            pointer-events: none; /* 禁止点击 */
+            opacity: 0.5; /* 半透明显示不可用 */
+        }
+        .full-dialog {
+            width: 100vw;          /* 弹框宽度占满屏幕 */
+            height: 100vh;         /* 弹框高度占满屏幕 */
+            top: 0 !important;     /* 顶部贴紧 */
+        }
+
+        .full-dialog .el-dialog__body {
+            padding: 0;            /* 去掉内边距 */
+            height: calc(100vh - 50px); /* 减去标题栏高度 */
+        }
+        .el-dialog{
+            margin-top:0 !important;
+            margin-bottom:0 !important;
+            width: 80% !important;
+            /*height: 100% ! important;*/
+        }
+
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="header">
+        <h1>AI助手(会話)</h1>
+        <p>何でもお聞きください</p>
+<!--        <a class="link pointer" onclick="goto_busi_ai_asistant_add();">Input</a>-->
+    </div>
+
+    <div class="chat-container" id="chat-container">
+        <div
+                @click="loadMore"
+                class="load-more-bar"
+                :class="{ 'disabled': noMore }"
+        >
+            <i v-if="!noMore" class="el-icon-refresh" :class="{ spinning: loading }"></i>
+            <span v-if="!noMore">{{ loading ? '加载中...' : '加载更多消息' }}</span>
+            <span v-else>没有更多消息</span>
+        </div>
+        <div class="message bot-message">
+            <div class="message-content">
+                こんにちは！社内の資料を元にお答えします。どのようなことでもお聞かせください。
+                <div class="timestamp" id="welcome-time"></div>
+            </div>
+        </div>
+        <div id="msgs">
+            <template v-for="(item, index) in chatList" :key="item.id">
+
+                <!-- 选择按钮 type=key -->
+                <!--                <div v-if="item.type === 'key'" class="message bot-message">-->
+                <!--                    <div class="message-content">-->
+                <!--                        <div>該当内容を下記より選択してください。</div>-->
+                <!--                        <div class="flex-row-start gap10 wrap margin-t10">-->
+                <!--            <span-->
+                <!--                    v-for="(keyItem, kIndex) in item.key_list"-->
+                <!--                    :key="kIndex"-->
+                <!--                    class="link"-->
+                <!--                    @click="sendMessage(keyItem.key_kaiso, keyItem.key_no, keyItem.key_name)"-->
+                <!--            >-->
+                <!--              {{ keyItem.key_name }}-->
+                <!--            </span>-->
+                <!--                        </div>-->
+                <!--                    </div>-->
+                <!--                </div>-->
+
+                <!-- 用户提问 -->
+                <div v-if="item.chat_msg" class="message user-message">
+                    <div class="message-content">
+<!--                        {{ item.chat_msg }}-->
+                        <p v-html="item.chat_msg">
+
+                        </p>
+                        <div class="flex-row-bet">
+                            <span class="copy-icon timestamp" @click="copyToClipboard(item.chat_msg)">
+                              <i class="bx bx-copy-alt" :id="`copy_btn_${index}_user`"></i>
+                            </span>
+                            <span class="copy-icon timestamp" v-if="item.id">
+                                <i class="el-icon-delete" @click="deleteChatItem(item.id)"></i>
+                            </span>
+                            <div class="timestamp">{{ item.last_update }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 文件消息 -->
+                <div v-if="item.fileObj||item.file_url" class="message user-message">
+                    <div class="message-content">
+                        <div class="flex-row-bet" style="flex-direction: column;">
+
+                            <!-- 图片（jpg/jpeg/png/gif/bmp/webp/svg） -->
+                            <div v-if="['jpg','jpeg','png','gif','bmp','webp','svg'].includes(getExt(item.file_name||item.fileObj.fileName))"
+                                 style="width:100%; text-align:center;">
+                                <el-image
+                                        style="width:160px;"
+                                        :src="item.file_url||item.fileObj.base64"
+                                        :preview-src-list="[item.file_url||item.fileObj.base64]">
+                                </el-image>
+                            </div>
+
+                            <!-- PDF -->
+                            <div v-else-if="getExt(item.file_name||item.fileObj.fileName) === 'pdf'" style="text-align:left;" @click="showFileClick(item.file_name||item.fileObj.fileName,item.file_url||item.fileObj.base64)">
+                                <i class="bx bxs-file-pdf" style="font-size:50px;"></i>
+                                <div>{{ item.file_name||item.fileObj.fileName }}</div>
+                            </div>
+
+                            <!-- Word（doc, docx） -->
+                            <div v-else-if="['doc', 'docx'].includes(getExt(item.file_name||item.fileObj.fileName))"
+                                 @click="showFileClick(item.file_name||item.fileObj.fileName,item.file_url||item.fileObj.base64)"
+                                 style="text-align:left;">
+                                <i class="el-icon-document" style="font-size:50px;"></i>
+                                <div>{{ item.file_name||item.fileObj.fileName }}</div>
+                            </div>
+
+                            <!-- Excel（xls, xlsx） -->
+                            <div v-else-if="['xls', 'xlsx'].includes(getExt(item.file_name||item.fileObj.fileName))"
+                                 @click="showFileClick(item.file_name||item.fileObj.fileName,item.file_url||item.fileObj.base64)"
+                                 style="text-align:left;">
+                                <i class="el-icon-document" style="font-size:50px;"></i>
+                                <div>{{ item.file_name||item.fileObj.fileName }}</div>
+                            </div>
+
+                            <!-- Text（txt） -->
+                            <div v-else-if="getExt(item.file_name||item.fileObj.fileName) === 'txt'"
+                                 @click="showFileClick(item.file_name||item.fileObj.fileName,item.file_url||item.fileObj.base64)"
+                                 style="text-align:left;">
+                                <i class="el-icon-document" style="font-size:50px;"></i>
+                                <div>{{ item.file_name||item.fileObj.fileName }}</div>
+                            </div>
+
+                            <div style="text-align:right; width:100%;">
+                                <div class="timestamp">{{ item.last_update }}</div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI 回复 -->
+                <div v-if="item.res_msg" class="message bot-message">
+                    <div class="message-content">
+<!--                        {{ item.res_msg }}-->
+                        <dev v-html="item.res_msg.replace(/\r\n/g, '\n').replace(/\n/g, '<br>')">
+
+                        </dev>
+                        <div class="flex-row-bet">
+                            <span class="copy-icon timestamp" @click="copyToClipboard(item.res_msg)">
+                              <i class="bx bx-copy-alt" :id="`copy_btn_${index}_bot`"></i>
+                            </span>
+                            <div class="timestamp">{{ item.last_update }}</div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+    <div class="typing-indicator" id="typing-indicator" v-show="isTyping">
+        <span>思考中</span>
+        <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+    </div>
+    <div class="input-wrapper">
+        <!-- 加号按钮 -->
+        <el-tooltip class="item" effect="dark" content="点击上传文件" placement="bottom">
+            <div class="plus-btn" @click="triggerUpload">
+                <i class="el-icon-plus"></i>
+            </div>
+        </el-tooltip>
+
+        <!-- 中间输入与图片 -->
+        <div class="content-area">
+            <div class="preview-area" v-if="file">
+                <div class="image-card">
+                    <i class="el-icon-document"></i>{{file.name}}
+                </div>
+                <div class="delete-btn" @click="removeImage">×</div>
+            </div>
+            <textarea
+                    class="text-input"
+                    v-model="inputText"
+                    placeholder="質問を入力してください..."
+                    rows="1"
+                    @keydown="handleKeydown"
+                    @input="inputChange"
+                    ref="textarea"
+                    :disabled="!showInput"
+            ></textarea>
+            <!--            @change="sendMessage('0', '', '')"-->
+        </div>
+
+        <div class="flex-col-center">
+            <el-checkbox v-model="checkedFlag" id="ai_mode_syanai">社内知識に限定</el-checkbox>
+            <el-button type="primary" style="width: 150px;" :disabled="!showButton"
+                       @click="sendMessage()">
+                送信
+            </el-button>
+        </div>
+    </div>
+    <el-upload
+            ref="uploader"
+            :show-file-list="false"
+            accept="image/*"
+            action="#"
+            style="display: none;"
+            :before-upload="beforeUpload"
+            :disabled="showUpload"
+    ></el-upload>
+
+    <el-dialog title="文件预览" :visible.sync="showFileFlag" center @opened="onDialogOpened" :destroy-on-close="true">
+        <div v-if="getExt(showFileName) == 'pdf'" class="pdf-container">
+            <div ref="pdf" ></div>
+        </div>
+        <div v-if="['doc', 'docx'].includes(getExt(showFileName))" class="pdf-container" style="padding: 10px">
+            <div id="docx"></div>
+        </div>
+        <div v-if="['xls', 'xlsx'].includes(getExt(showFileName))" class="pdf-container">
+            <div id="excel" style="height: 100vh"></div>
+        </div>
+        <div v-if="getExt(showFileName) === 'txt'" v-html="textContent" style="padding: 20px">
+        </div>
+    </el-dialog>
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+    <!-- Vue 2 -->
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <!-- axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="../js/js-preview-lib/excel.css" />
+    <link rel="stylesheet" href="../js/js-preview-lib/docx.css" />
+    <script src="../js/js-preview-lib/excel.umd.js"></script>
+    <script src="../js/js-preview-lib/pdf.umd.js"></script>
+    <script src="../js/js-preview-lib/docx.umd.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    showFileName: '',
+                    showFileFlag:false,
+                    activeName: 'file',
+                    inputText: '',
+                    checkedFlag: true,
+                    isTyping: false,
+                    showButton: false,
+                    showInput: true,
+                    memInfo: {},
+                    showUpload: true,
+                    previewUrl: '',
+                    file: null,
+                    lastId: 0,
+                    chatList: [],
+                    loading: false,
+                    noMore: false,
+                    showFileUrl:'',
+                    myPreviewer: null,
+                }
+
+            },
+            async mounted() {
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                if (!mem_info) {
+                    this.gotologin();
+                }
+                console.log(mem_info);
+                this.memInfo = mem_info;
+                await this.loadChatHistoryFirst();
+                this.scrollToBottom();
+                // this.showMessage();
+            },
+            methods: {
+                async deleteChatItem(id) {
+                    if (!id) {
+                        console.error("缺少聊天记录 ID");
+                        return;
+                    }
+
+                    // 是否需要确认删除（如果不需要可删除此段）
+                    if (!confirm("确定要删除这条记录吗？")) {
+                        return;
+                    }
+
+                    const bodyData = {
+                        action: "delete_ai_chat_history",
+                        user_id: this.memInfo.user_id,
+                        temp_id: this.memInfo.temp_id,
+                        id: id
+                    };
+
+                    try {
+                        const res = await fetch(lambdaUrl, {
+                            method: "POST",
+                            body: JSON.stringify(bodyData)
+                        });
+
+                        const json = await res.json();
+                        console.log("delete result:", json);
+
+                        if (json.status_Code !== 200 || !json.body?.success) {
+                            this.$message.error(json.body?.error || "删除失败");
+                            return;
+                        }
+
+                        // 本地列表删除
+                        this.chatList = this.chatList.filter(c => c.id !== id);
+
+                        // 如果删除的是最后一条，需要更新分页 lastId
+                        if (id === this.lastId) {
+                            if (this.chatList.length > 0) {
+                                this.lastId = this.chatList[0].id;
+                            } else {
+                                this.lastId = 0;
+                                this.noMore = false;
+                            }
+                        }
+
+                    } catch (err) {
+                        console.error("删除失败:", err);
+                        alert("删除失败");
+                    }
+                },
+                onDialogOpened() {
+
+                    console.log("this.fileType:", this.fileType, "this.showFileUrl:", this.showFileUrl);
+                    if (this.getExt(this.showFileName) === 'pdf') {
+                        this.$nextTick(() => {
+                            if (this.$refs.pdf) {
+                                this.renderPdf();
+                            } else {
+                                console.error('$refs.pdf 仍然为 null');
+                            }
+                        });
+                    }
+                    if (['doc', 'docx'].includes(this.getExt(this.showFileName))) {
+                        this.renderWord();
+                    }
+                    if (['xls', 'xlsx'].includes(this.getExt(this.showFileName))) {
+                        console.log("excelFileBase64:", this.excelFileBase64);
+                        this.renderExcel();
+                    }
+                },
+                renderPdf() {
+                    console.log("this.showFileUrl:", this.$refs.pdf);
+                    const that = this;
+                    this.myPreviewer = jsPreviewPdf.init(this.$refs.pdf, {
+                        onError: (e)=>{
+                            console.log('发生错误', e)
+                        },
+                        onRendered: ()=>{
+                            console.log('渲染完成')
+                        }
+                    });
+                    this.myPreviewer.preview(that.showFileUrl)
+                },
+                renderWord() {
+                    const that = this;
+                    this.myPreviewer = jsPreviewDocx.init(document.getElementById('docx'));
+                    this.myPreviewer.preview(that.showFileUrl).then(()=>{
+                        console.log('预览完成');
+                    }).catch(e=>{
+                        console.log('预览失败', e);
+                    })
+                },
+                renderExcel(){
+                    const that = this;
+                    console.log("that.showFileUrl:", that.showFileUrl);
+                    try {
+                        this.myPreviewer = jsPreviewExcel.init(document.getElementById('excel'));
+                        this.myPreviewer.preview(that.showFileUrl).then(()=>{
+                            console.log('预览完成');
+                        }).catch(e=>{
+                            console.log('预览失败', e);
+                        })
+                    } catch (err) {
+                        console.error("Excel 渲染失败", err);
+                        excelContainer.innerHTML =
+                            '<p style="color:red;">无法渲染 Excel 文件</p>';
+                    }
+                },
+                showFileClick(fileName, fileUrl){
+                    console.log("fileName:", fileName, "fileUrl:", fileUrl);
+                    this.showFileName = fileName;
+                    this.showFileFlag = true;
+                    this.showFileUrl = fileUrl;
+                },
+                async loadMore() {
+                    await this.loadChatHistory();
+                },
+                async loadChatHistoryFirst() {
+                    this.lastId = 0;
+                    this.chatList = [];
+                    await this.loadChatHistory();
+                },
+                // 加载下一页（10条）
+                async loadChatHistory() {
+                    this.loading = true;
+                    const loading = this.$loading({
+                        lock: true,
+                        text: '加载中...',
+                        spinner: 'el-icon-loading',
+                        background: 'rgba(0, 0, 0, 0.3)'
+                    });
+
+                    try {
+                        const bodyData = {
+                            action: "get_ai_chat_history_list",
+                            user_id: this.memInfo.user_id,
+                            last_id: this.lastId,
+                            temp_id: this.memInfo.temp_id
+                        };
+                        const res = await fetch(lambdaUrl, {
+                            method: "POST",
+                            body: JSON.stringify(bodyData)
+                        });
+
+                        const json = await res.json();
+
+                        let rows = [];
+                        try {
+                            rows = json.body;
+                        } catch (e) {
+                            rows = [];
+                        }
+
+                        console.log("rows", rows);
+                        if (rows.length === 0) {
+                            this.noMore = true;
+                        } else {
+                            if (rows.length < 10) {
+                                this.noMore = true;
+                            }
+                            // 更新 last_id 为最后一条（用于分页）
+                            this.lastId = rows[rows.length - 1].id;
+                            // 加入到列表尾部（因为已经是倒序）
+                            rows.sort((a, b) => new Date(a.last_update) - new Date(b.last_update));
+                            this.chatList.unshift(...rows);
+                        }
+                    } catch (err) {
+                        console.error("聊天记录加载失败:", err);
+                    }finally {
+                        this.loading = false;
+                        loading.close();
+                    }
+                },
+                triggerUpload() {
+                    console.log("this.showUploa", this.showUpload);
+                    if (!this.showUpload) {
+                        return
+                    }
+                    this.$refs.uploader.$el.querySelector("input").click();
+                },
+                gotologin() {
+                    sessionStorage.clear();
+                    var href_url = rootPath + "/html/login.html";
+                    window.location.replace(href_url);
+                    return;
+                },
+                checkOnline(data) {
+                },
+                inputChange() {
+                    console.log("inputChange");
+                    if (this.inputText.length > 0) {
+                        this.showButton = true;
+                    } else {
+                        this.showButton = false;
+                    }
+                },
+                async sendMessage() {
+                    var file = this.file;
+                    var inputText = this.inputText;
+                    if (!inputText && !file) {
+                        this.$message.error("入力内容を確認してください");
+                        return;
+                    }
+                    this.isTyping = true;
+                    this.showInput = false;
+                    this.showButton = false;
+                    this.showUpload = false;
+
+                    const tempMsg = {
+                        id: null,
+                        chat_msg: inputText || '',
+                        department: "LG",
+                        file_id: null,
+                        file_upld: 0,
+                        res_msg: "",
+                        user_id: this.memInfo.user_id,
+                        last_update: this.formatJST(),
+                        fileObj: null
+                    };
+                    this.inputText = null;
+                    if (this.file) {
+                        var base64Str = await this.readFileAsBase64(file);
+
+                        if (file.type.indexOf("image") == -1) {
+                            base64Str = ''
+                        }
+                        const fileObj = {
+                            base64: base64Str,
+                            contentType: file.type,
+                            fileName: file.name
+                        };
+                        // this.addMessage('', '', "question", fileObj)
+                        tempMsg.fileObj = fileObj;
+                        this.chatList.push(tempMsg);
+                        this.scrollToBottom();
+
+                        this.file = null;
+                        var path = await this.uploadFile(file);
+                        await this.showFile(path);
+
+                        var res = await this.getAiFileMessage(inputText,1);
+                        console.log("this.chatList", this.chatList.length);
+                        if (res&&this.chatList.length > 0) {
+                            console.log("this.chatList", this.chatList);
+                            const lastIndex = this.chatList.length - 1;
+                            this.chatList[lastIndex].res_msg = res.message;
+                            if (res.id){
+                                this.chatList[lastIndex].id = res.id;
+                            }
+                        }
+                        this.scrollToBottom();
+                        // this.addMessage('', msg, "question")
+                        this.isTyping = false;
+                        this.showButton = false;
+                        this.showInput = true;
+                        this.showUpload = true;
+                        return;
+                    }
+                    this.chatList.push(tempMsg);
+                    this.scrollToBottom();
+                    console.log("this.showInput", this.showInput);
+                    var res = await this.getAiFileMessage(inputText,0);
+                    if (res&&this.chatList.length > 0) {
+                        const lastIndex = this.chatList.length - 1;
+                        tempMsg.last_update = this.formatJST();
+                        tempMsg.res_msg = res.message;
+                        if (res.id){
+                            tempMsg.id = res.id;
+                        }
+                        this.chatList.splice(lastIndex, 1);
+
+                        this.chatList.push(tempMsg);
+                        console.log("this.chatList", this.chatList);
+                        this.scrollToBottom();
+                    }
+                    this.isTyping = false;
+                    this.showButton = false;
+                    this.showInput = true;
+                    this.showUpload = true;
+                },
+                readFileAsBase64(file) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.readAsDataURL(file);
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = error => reject(error);
+                    });
+                },
+                async doSendMessage(message) {
+                    var that = this;
+                    if (!message) return;
+
+                    try {
+                        var inter_only = this.checkedFlag?1:0;
+                        var url = ai_file_msg_url + "?id="+this.mem_info.user_id+"&chat_msg="+chatMsg+"&inter_only="+inter_only+"&file_upld="+file_upld+"&env_kbn="+envKbn;
+
+                        // 等待 fetch 完成
+                        const response = await fetch(url, {
+                            method: "GET",
+                            headers: {'Content-Type': 'application/json'}
+                        });
+
+                        // 等待 JSON 解析完成
+                        const data = await response.json();
+
+                        return data.output;
+
+                    } catch (error) {
+                        console.error('Error:', error);
+                        return '申し訳ありません。エラーが発生しました。後ほど再度お試しください。';
+                    }
+                },
+                addMessage(question, answer, type, fileObj) {
+                    console.log("question_list", sessionStorage.getItem('question_list'));
+                    var question_list = JSON.parse(sessionStorage.getItem('question_list'));
+                    if (question_list == null) {
+                        question_list = [];
+                    }
+                    console.log("question_list", question_list);
+
+                    var obj = {};
+                    obj.type = type;
+                    obj.question = question;
+                    obj.answer = answer;
+                    obj.upd_dt = this.getCurrentTime();
+                    if (fileObj) {
+                        obj.fileObj = fileObj;
+                    }
+                    question_list.push(obj);
+
+                    sessionStorage.setItem('question_list', JSON.stringify(question_list));
+                    this.showMessage();
+                },
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const chatContainer = document.getElementById('chat-container');
+                        if (chatContainer) {
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        }
+                    });
+                },
+                async beforeUpload(file) {
+                    try {
+                        this.file = file;
+                        this.showButton = true;
+                        this.showUpload = false;
+                        return false;
+                        // var path = await this.uploadFile(file);
+                        //
+                        // var res = await this.showFile(path);
+                        //
+                        // this.imgData=res;
+                        // console.log("res:", res);
+                        // const byteChars = atob(res.base64);
+                        // const byteArray = new Uint8Array([...byteChars].map(ch => ch.charCodeAt(0)));
+                        // const blob = new Blob([byteArray], { type: res.contentType });
+                        // const url = URL.createObjectURL(blob);
+                        // this.previewUrl = url;
+                        // this.addMessage(base64, "", "image")
+                    } catch (error) {
+                        console.error('Error:', error);
+                    }
+                    // this.showUpload = false;
+                    // this.isTyping=false;
+                    return false;
+                },
+                async uploadFile(fileData) {
+                    var that = this;
+                    console.log("item.rawFile:", fileData);
+
+                    var name = fileData.name;
+                    const allowedExtensions = [
+                        '.jpg', '.jpeg', '.png', '.gif',
+                        '.pdf',
+                        '.doc', '.docx',
+                        '.xls', '.xlsx','txt'
+                    ];
+
+                    const isAllowed = allowedExtensions.some(ext => name.endsWith(ext));
+                    if (!isAllowed) {
+                        this.$message.error('只允许上传图片或者PDF,word,excel,txt');
+                        return
+                    }
+
+
+                    const fileList = [fileData].map((f) => ({
+                        fileName: f.name,
+                        contentType: f.type,
+                    }));
+
+                    const res = await fetch(lambdaUrl_file_operation, {
+                        method: "POST",
+                        body: JSON.stringify({
+                            action: "get_upload_file_url",
+                            files: fileList,
+                            kengenCd: this.memInfo.user_id,
+                            userId: that.memInfo.user_id,
+                            tempId: that.memInfo.temp_id,
+                            updateTime: fileData.lastModifiedDate,
+                            type: "aiUserFile",
+                        }),
+                        headers: {"Content-Type": "application/json"}
+                    });
+
+                    const resJson = await res.json();
+                    console.log("getUpUrls data:", JSON.stringify(resJson));
+                    that.checkOnline(resJson);
+                    if (resJson.status_Code == 200) {
+                        console.log("getUpUrls data:", JSON.stringify(resJson));
+
+                        await Promise.all(
+                            resJson.data.map(async ({fileName, upUrl}) => {
+                                const file = [fileData].find((f) => f.name === fileName);
+                                var res = await this.upload(upUrl, file, fileName);
+                                console.log("upload res:", res);
+                            })
+                        );
+
+                    }
+
+                    return resJson.data[0].fileKey;
+                },
+                async upload(upUrl, file, fileName) {
+                    var that = this;
+                    try {
+                        var percentCompleted = 0;
+                        await axios.put(upUrl, file, {
+                            headers: {
+                                'Content-Type': file.type
+                            },
+                            onUploadProgress: function (progressEvent) {
+                                percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                            }
+                        });
+
+                        console.log("percentCompleted:", percentCompleted);
+                        return percentCompleted;
+                    } catch (error) {
+                        console.error("Upload failed:", error);
+                        return -1;
+                    }
+                },
+                async showFile(path) {
+                    try {
+                        const that = this;
+                        const resp = await axios.post(lambdaUrl_file_operation, {
+                            kengenCd: that.memInfo.user_id,
+                            action: "downlod_file",
+                            fileKey: path,
+                            userId: that.memInfo.user_id,
+                            tempId: that.memInfo.temp_id,
+                            type: "aiUserFile",
+                        });
+
+                        const resData = resp.data;
+                        that.checkOnline(resData);
+
+                        if (resData.status_Code !== 200) {
+                            this.$message.error('文件获取失败');
+                            return;
+                        }
+
+                        const fileBase64 = resData.data.fileBase64;
+                        const contentType = resData.data.contentType; // MIME 类型
+                        return {
+                            base64: fileBase64,
+                            contentType: contentType
+                        };
+                    } catch (err) {
+                        console.error('文件预览失败', err);
+                    }
+                    return null;
+                },
+                showMessage() {
+                    var question_list = JSON.parse(sessionStorage.getItem('question_list'));
+                    if (question_list == null) {
+                        question_list = [];
+                    }
+
+                    var html = ``;
+                    for (var i = 0; i < question_list.length; i++) {
+                        var question = question_list[i].question;
+                        var answer = question_list[i].answer;
+                        var upd_dt = question_list[i].upd_dt;
+                        var type = question_list[i].type;
+                        var fileObj = question_list[i].fileObj;
+
+                        if (type == "key") {
+                            var key_list = question_list[i].key_list;
+                            var key_html = ``;
+                            for (var j = 0; j < key_list.length; j++) {
+                                key_html += `
+                        <span class="link"
+                        @click="sendMessage('${key_list[j].key_kaiso}', '${key_list[j].key_no}', '${key_list[j].key_name}');">
+                        ${key_list[j].key_name}</span>
+                        `;
+                            }
+
+                            html += `
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <div>該当内容を下記より選択してください。</div>
+                            <div class="flex-row-start gap10 wrap margin-t10">
+                                ${key_html}
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                        } else if (type == "question") {
+                            if (question != "") {
+                                type = "user";
+                                html += `
+                        <div class="message ${type}-message">
+                            <div class="message-content">${question}
+                                <div class="flex-row-bet">
+                                    <span class="copy-icon timestamp"
+                                        onclick="copyToClipboard('${type}', ${i});">
+                                        <i class="bx bx-copy-alt" id="copy_btn_${i}_${type}"></i>
+                                    </span>
+                                    <div class="timestamp">${upd_dt}</div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                            }
+
+                            if (answer != "") {
+                                type = "bot";
+                                html += `
+                        <div class="message ${type}-message">
+                            <div class="message-content">${answer}
+                                <div class="flex-row-bet">
+                                    <span class="copy-icon timestamp"
+                                        onclick="copyToClipboard('${answer}', ${i});">
+                                        <i class="bx bx-copy-alt" id="copy_btn_${i}_${type}"></i>
+                                    </span>
+                                    <div class="timestamp">${upd_dt}</div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                            }
+
+                            if (fileObj && fileObj.contentType.startsWith("image/")) {
+                                html += `
+                    <div class="message user-message">
+                        <div class="message-content">
+                            <div class="flex-row-bet" style="flex-direction: column;">
+                              <div style="width: 100%;text-align: center">
+                                    <image src='${fileObj.base64}' style="width: 160px;"></image>
+                                </div>
+                                 <div style="text-align: right;width: 100%">
+                                    <div class="timestamp" style="width: 100%">${upd_dt}</div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                            }
+
+                            if (fileObj && fileObj.contentType.startsWith("application/pdf")) {
+                                html += `
+                    <div class="message user-message">
+                        <div class="message-content">
+                            <div class="flex-row-bet" style="display: flex;flex-direction: column;text-align: center">
+                              <div style="width: 100%;text-align: left">
+                                    <i class="bx bxs-file-pdf" style="font-size: 50px;"></i>
+                                </div>
+                               <div style="width:100%;text-align: left">
+                                ${fileObj.fileName}
+                                </div>
+                                <div style="text-align: right;width: 100%">
+                                    <div class="timestamp" style="width: 100%">${upd_dt}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+                            }
+                            if (fileObj && fileObj.contentType.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+                                html += `
+                    <div class="message user-message">
+                        <div class="message-content">
+                            <div class="flex-row-bet" style="display: flex;flex-direction: column;text-align: center">
+                              <div style="width: 100%;text-align: left">
+                                    <i class="el-icon-document" style="font-size: 50px;"></i>
+                                </div>
+                                <div style="width:100%;text-align: left">
+                                ${fileObj.fileName}
+                                </div>
+                                <div style="text-align: right;width: 100%">
+                                    <div class="timestamp" style="width: 100%">${upd_dt}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+                            }
+                            if (fileObj && fileObj.contentType.startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) {
+                                html += `
+                    <div class="message user-message">
+                        <div class="message-content">
+                            <div class="flex-row-bet" style="display: flex;flex-direction: column;text-align: center">
+                              <div style="width: 100%;text-align: left">
+                                    <i class="el-icon-document" style="font-size: 50px;"></i>
+                                </div>
+                                <div style="width:100%;text-align: left">
+                                ${fileObj.fileName}
+                                </div>
+                                <div style="text-align: right;width: 100%">
+                                    <div class="timestamp" style="width: 100%">${upd_dt}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+                            }
+                        }
+
+                    }
+
+                    document.getElementById("msgs").innerHTML = html;
+
+                    // スクロールを最下部に
+                    this.scrollToBottom();
+                },
+                removeImage() {
+                    if (this.file) {
+                        this.file = null;
+                        this.showUpload = true;
+                    }
+
+                    if (!this.file && !this.inputText) {
+                        this.showButton = false;
+                    } else {
+                        this.showButton = true;
+                    }
+                },
+                async getAiFileMessage(chatMsg,file_upld) {
+                    try {
+                        var inter_only = this.checkedFlag?1:0;
+                        var url = ai_file_msg_url + "?id="+this.memInfo.user_id+"&chat_msg="+chatMsg+"&inter_only="+inter_only+"&file_upld="+file_upld+"&env_kbn="+envKbn;
+
+                        const res = await axios.get(url);
+                        // 打印完整响应
+                        console.log('返回结果:', res.data);
+                        var list =res.data;
+                        if(list&&list.length>0){
+                            // 获取 message 字段
+                            var item = list[0];
+                            const message = item.output;
+                            const id = item.id;
+                            return {
+                                message: message,
+                                id: id
+                            };
+                        }
+
+
+                        console.log('message:', message);
+
+                        // 例如保存到 data 中
+                        return null;
+                    } catch (error) {
+                        console.error('请求失败:', error);
+                    }
+                    return null;
+                },
+                getCurrentTime() {
+                    return new Date().toLocaleTimeString('ja-JP', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                },
+                addAnswerKeys(key_list) {
+                    var question_list = JSON.parse(sessionStorage.getItem('question_list'));
+                    if (question_list == null) {
+                        question_list = [];
+                    }
+
+                    var obj = {};
+                    obj.type = "key";
+                    obj.key_list = key_list;
+                    question_list.push(obj);
+
+                    sessionStorage.setItem('question_list', JSON.stringify(question_list));
+                    this.showMessage();
+                },
+                copyToClipboard(text) {
+                    text = text.replaceAll("<br>", "\n");
+
+                    if (navigator.clipboard == undefined) {
+                        // IE
+                        window.clipboardData.setData('Text', text);
+                    } else {
+                        // IE以外
+                        navigator.clipboard.writeText(text);
+                    }
+                    this.$message({
+                        message: 'コピーしました',
+                        type: 'success'
+                    });
+
+                },
+                formatJST() {
+                    const d = new Date(new Date().getTime() + 9 * 60 * 60 * 1000);
+                    return d.toISOString().slice(0, 19).replace("T", " ");
+                },
+                handleKeydown(e) {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.sendMessage();
+                        this.scrollToBottom();
+                    }
+                },
+                getExt(name) {
+                    if (!name) return '';
+                    const idx = name.lastIndexOf('.');
+                    return idx !== -1 ? name.substring(idx + 1).toLowerCase() : '';
+                }
+            }
+        })
+    </script>
+</body>
+</html>

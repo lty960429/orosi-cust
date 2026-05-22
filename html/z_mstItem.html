@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品Master登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/ui/trumbowyg.colors.min.css"
+    integrity="sha512-vw0LMar38zTSJghtmUo0uw000TBbzhsxLZkOgXZG+U4GYEQn+c+FmVf7glhSZUQydrim3pI+/m7sTxAsKhObFA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <!-- partial:index.partial.html -->
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    
+    <div class="content lg-content mx-auto">
+      <div class="page-layout">
+        <!-- タイトル -->
+        <div id="layout-change" class="page-layout">
+          <div class="content-header bg-light-g f6 padding20 flexLayout layout-wrap just-content col00">
+          <div id="mstBrandTitle" >商品一覧</div>
+           <!-- TIP -->
+           <div class="tipmessage f1" style="margin-left: 10px;">
+            <i class='bx bx-message-alt-error' ></i> ※商品を「CSVから新規登録」Pageより一括登録できます。
+          </div>
+        </div>
+  
+            <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start ">
+              <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+
+            <!-- 商品Brand -->
+            <div class="inputArea">
+              <div class="item-title">商品Brand</div>
+              <select id="key_brand_name" type="text" style="height: 35px; width: calc(100% - 10px);">
+              </select>
+            </div>
+        
+             <!-- 商品CD -->
+             <div class="inputArea">
+              <div class="item-title">商品CD</div>
+              <input id="key_item_cd" type="text" class="searchInput" onclick="this.select()">
+            </div>
+
+             <!-- 商品名_中国語 -->
+             <div class="inputArea noshowshire">
+              <div class="item-title">商品名_中国語</div>
+              <input id="key_item_name" type="text" class="searchInput" onclick="this.select()">
+            </div>
+
+             <!-- 商品名_日本語 -->
+             <div class="inputArea">
+              <div class="item-title">商品名_日本語</div>
+              <input id="key_item_name_jp" type="text" class="searchInput" onclick="this.select()">
+            </div>
+             <!-- 商品名_英语 -->
+             <div class="inputArea">
+                 <div class="item-title">商品名_英语</div>
+                 <input id="key_item_name_en" type="text" class="searchInput" onclick="this.select()">
+             </div>
+
+            <!-- 商品名_日本語 -->
+            <div class="inputArea noshowshire">
+              <label class="col00 f1 align-center flexLayout margin-t10">
+                <input id="zaiko_item_only" type="checkbox">在庫有のみを表示
+              </label>
+              <label class="col00 f1 align-center flexLayout">
+                <input id="yz_zaiko_item_only" type="checkbox">予約在庫有のみを表示
+              </label>
+            </div>
+
+            
+        
+             <!-- 検　索 -->
+             <div class="flexLayout col00 just-end margin-t10 align-center" style="gap: 10px; ">
+                <button type="submit" class="actionbtn"
+                onclick="sessionStorage.removeItem('mstitemlist'); mstitemlist_search(0);" style="cursor:pointer;">
+                  検　索
+                </button>
+                <a onclick="reset_serch_list('1')" class="btn link" style="margin-left:0.5rem;">
+                  Reset
+                </a>
+            
+            </div>
+          </div>
+          </div>
+            
+            
+          <!-- 無効・公開 -->
+          <div class="col00 font-black f3 fw-b padding20 flexLayout layout-wrap just-content align-center">
+            <div>
+              <a class="f3 font-gray noshowshire btn" id="kokai_num" 
+                style="color:#000; cursor: pointer;" 
+                onclick="kokaiListOn();">公開</a>
+              <span class="noshowshire">｜</span>
+              <a class="f3 font-gray noshowshire btn" id="hikokai_num" 
+                onclick="hikokaiListOn();">非公開</a>
+            </div>
+
+            <!-- 新規登録 -->
+            <div class="flexLayout layout-wrap just-content align-center">
+                
+              <div onclick="mst_category_tag_list_search(true);"
+                class="bg-gray radius10 t-center font-w btn margin-r10 noshowshire" style="height: 40px; width: 150px; line-height: 40px;">
+                Category管理
+              </div>
+              <div onclick="mst_category_tag_list_search(false);" 
+                class="bg-gray radius10 t-center font-w btn margin-r10 noshowshire" style="height: 40px; width: 150px; line-height: 40px;">
+                Tag管理
+              </div>
+              <div onclick="goto_mst_item();" id="brandListbtn"
+                class="bg-Lgray font-black radius10 t-center font-w btn" style="height: 40px; width: 300px; line-height: 40px; display: none;">
+                商品一覧
+              </div>
+              <div onclick="newitem_add();" id="brandNewAdd"
+                class="bg-emerald radius10 t-center font-w btn noshowshire margin-r10" style="height: 40px; width: 150px; line-height: 40px;">
+                商品新規登録
+              </div>
+
+              <div id="brandCSVNewAdd" 
+                onclick="newitem_csv();"
+                class="bg-darkorange radius10 t-center font-w btn margin-r10" 
+                style="height: 40px; width: 150px; line-height: 40px;">
+                CSVから新規登録
+              </div>
+
+              <div id="brandCSVNewAdd" 
+                onclick="iteminfo_output();"
+                class="bg-darkorange radius10 t-center font-w btn" 
+                style="height: 40px; width: 150px; line-height: 40px;">
+                CSV出力
+              </div>
+
+            </div>
+          </div>
+          
+          <div id="table-layout-change" class="col00 lg-table">
+            <table class="f2 stickyTable col00" id="mstbracattaglist">
+            </table>
+          </div>
+          <div id="kategoritag_new" class="col30 flexLayout layout-wrap lg-addsidebar" style="padding: 0 20px;">
+          </div>
+
+          <div id="layout-change" class="page-layout col00">
+            <div id="table-item-list" class="col00 lg-table">
+              <table class="f2 stickyTable col00" id="mstitemlist">
+              </table>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  
+
+<!-- POP UP -->
+<input type="checkbox" id="pop-up">
+<div class="overlay">
+  <div class="window">
+    <label class="close" for="pop-up">×</label>
+    <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+  </div>
+</div>
+
+<!-- POP UP -->
+<input type="checkbox" id="pop-up_progress">
+<div class="overlay_progress">
+  <div class="window_progress">
+    <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+  </div>
+</div>
+
+<a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/trumbowyg.colors.min.js"
+  integrity="sha512-SHpxBJFbCaHlqGpH13FqtSA+QQkQfdgwtpmcWedAXFCDxAYMgrqj9wbVfwgp9+HgIT6TdozNh2UlyWaXRkiurw=="
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript" src="../js/pagenation.js"></script>
+<script type="text/javascript">checkLogin("getMstItem", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顧客Master登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00">
+          <div id="pageTitle"></div> 
+          <div class="t-right f3">顧客<a id="cusNum" class="fw-b f6"></a>名
+            <a class="link margin-l10" id="addCustCd" style="display: none;"
+              onclick="add_cust_cd();">新規追加</a>
+          </div>
+        </div>
+        
+
+        <div class="inputArea" style="max-width:150px;">
+        <label class="col80 f1 fw-7">顧客CD</label>
+        <input id="key_cust_cd" class="searchInput"></div>
+
+        <div class="inputArea" style="max-width:200px;">
+        <label class="col80 f1 margin-t10 fw-7">顧客名/電話/Mail</label>
+        <input id="key_cust_name" class="searchInput">
+      </div>
+      <div class="inputArea" style="max-width:150px;">
+        <label class="col80 f1 margin-t10 fw-7">顧客状態</label>
+        <select id="key_cust_status" class="searchSelect">
+          <option value=""></option>
+        </select>
+      </div>
+      <div class="inputArea" style="max-width:150px;">
+        <label class="col80 f1 margin-t10 fw-7">顧客分類</label>
+        <select id="key_cust_bunrui" class="searchSelect">
+          <option value=""></option>
+        </select>
+      </div>
+      <div class="inputArea" style="max-width:180px;">
+        <label class="col80 f1 margin-t10 fw-7">契約区分</label>
+        <select id="key_cont_kbn" class="searchSelect"></select>
+      </div>
+
+      <div class="inputArea flexLayout just-end align-center" style="padding-top: 15px;">
+        <button onclick="mstcustlist_search();" type="submit"
+          class="actionbtn" style="cursor:pointer;">検　索</button>
+        <a onclick="reset_serch_list('3')" class="btn link"
+          style=" margin-left:0.5rem;">Reset</a>
+      </div>
+
+      <div class="col80 flex-row-start margin-t10">
+        <a class="f1 fw-7">会員登録日</a>
+        <div id="cust_regi_date" style="display: none;">
+          <input id="cust_regi_date_1" type="date" 
+            style="height:20px;font-size:14px;margin-left:10px;"></input>～
+          <input id="cust_regi_date_2" type="date" 
+            style="height:20px;font-size:14px;"></input>
+        </div>
+        <input type="checkbox" id="cust_regi_date_none" 
+          name="lian_cust_regi_date_none" checked 
+          style="transform: scale(1.5); margin: 5px;margin-left:10px;" 
+          onchange="mod_cust_regi_date_none('');">
+        <label id="label_cust_regi_date_none" 
+          for="cust_regi_date_none">指定しない</label>
+      </div>
+
+    </div>
+      <!-- <div onclick="newcust_add();" style="cursor:pointer;"
+        class="col00 bg-emerald radius10 flexLayout layout-wrap font-w f3 fw-7 just-center newBrandButton margin-t10 ">
+        <i class="ri-add-line f5"></i> 顧客新規登録
+      </div> -->
+    </div>
+    <div class="lg-content">
+      <div class="page-layout">
+        <!-- <div class="col00 fw-b padding20 flexLayout layout-wrap just-end"><a onclick="goto_mst_cust_csv();"
+            class="font-w f2 bo siirebtn siirebtn2 f0">顧客MasterCSV取込</a>
+        </div> -->
+        <div class="col00 lg-table">
+          <table class="f2 stickyTable col00" id="mstcustlist"> 
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+<script>
+  // 顧客状態
+  var cust_status_list = JSON.parse(sessionStorage.getItem('cust_status_list'));
+  const id_cust_status = document.getElementById('key_cust_status');
+  cust_status_list.forEach(kbn => {
+    const option = document.createElement('option');
+    option.textContent = kbn.kbnname;
+    id_cust_status.appendChild(option);
+  });
+
+  // 顧客分類
+  var cust_bunrui_list = JSON.parse(sessionStorage.getItem('cust_bunrui_list'));
+  const id_cust_bunrui = document.getElementById('key_cust_bunrui');
+  cust_bunrui_list.forEach(kbn => {
+    const option = document.createElement('option');
+    option.textContent = kbn.kbnname;
+    option.value = kbn.kbn;
+    id_cust_bunrui.appendChild(option);
+  });
+
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMstCust", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

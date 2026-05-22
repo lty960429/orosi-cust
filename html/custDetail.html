@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>顧客詳細</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/styles.css">
+
+  <style>
+    .custdetail-page {
+      padding: 20px;
+    }
+    .custdetail-toolbar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .custdetail-filters {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      max-height: none;
+      overflow: visible;
+    }
+    .custdetail-field {
+      width: 220px;
+      max-width: 100%;
+    }
+    .custdetail-field .item-title {
+      width: auto;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 600;
+    }
+    .custdetail-field select.searchSelect,
+    .custdetail-field input.searchInput {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .custdetail-page input.searchInput,
+    .custdetail-page select.searchSelect,
+    .custdetail-page .custdetail-multi-display {
+      height: 32px !important;
+      line-height: 32px !important;
+      box-sizing: border-box;
+    }
+    .custdetail-page input.searchInput {
+      padding: 0 10px;
+    }
+    .custdetail-page select.searchSelect {
+      padding: 0 6px;
+    }
+
+    .custdetail-multi {
+      position: relative;
+      width: 100%;
+    }
+    .custdetail-multi-display {
+      width: 100%;
+      padding: 0 10px;
+      border: 1px solid #1b2538;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      box-sizing: border-box;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .custdetail-multi-display:focus {
+      outline: none;
+      border: 1px solid green;
+      box-shadow: 0 0 3px 1px green;
+    }
+    .custdetail-multi-panel {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cfcfcf;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      z-index: 9999;
+      padding: 10px;
+      display: none;
+      max-height: 220px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .custdetail-multi-panel.open {
+      display: block;
+    }
+    .custdetail-multi-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .custdetail-multi-actions button {
+      height: 26px;
+      line-height: 26px;
+      padding: 0 10px;
+      border: 1px solid #1b2538;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .custdetail-multi-actions button:hover {
+      opacity: 0.8;
+    }
+    .custdetail-multi-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .custdetail-multi-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+
+    .custdetail-subrow {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .custdetail-subrow input {
+      width: 110px;
+    }
+
+    .custdetail-field.amount-field {
+      width: 220px;
+    }
+    .custdetail-field.amount-field .custdetail-subrow {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .custdetail-field.amount-field .custdetail-subrow input {
+      width: calc((220px - 24px) / 2);
+    }
+
+    .custdetail-actions {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 12px;
+      margin-left: auto; 
+      flex-wrap: wrap;
+    }
+    .custdetail-actions .btn {
+      height: 34px;
+      line-height: 34px;
+      padding: 0 16px;
+      border-radius: 8px;
+      display: inline-block;
+      text-align: center;
+      user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="custdetail-page">
+
+    <div class="custdetail-toolbar">
+      <div class="custdetail-filters">
+
+        <div class="custdetail-field">
+          <div class="item-title">统计期间</div>
+          <div id="cust_stat_period_select_wrap">
+            <select id="cust_stat_period" class="searchSelect" onchange="custDetail_onPeriodChange()">
+              <option value="30">30天</option>
+              <option value="60">60天</option>
+              <option value="90">90天</option>
+              <option value="180">180天</option>
+              <option value="365">365天</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+          <div id="cust_stat_period_custom_wrap" style="display:none;">
+            <input id="cust_stat_period_custom_value" type="number" class="searchInput" placeholder="自定义天数" min="1" />
+          </div>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">客户ID/名称</div>
+          <input id="cust_key" type="text" class="searchInput" placeholder="支持模糊匹配" />
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">渠道类型</div>
+          <div class="custdetail-multi" data-hidden-id="cust_channel_types">
+            <div class="custdetail-multi-display" tabindex="0">请选择</div>
+            <div class="custdetail-multi-panel">
+              <div class="custdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+              <label class="custdetail-multi-option"><input type="checkbox" value="淘宝/天猫/拼多多">淘宝/天猫/拼多多</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="小红书">小红书</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="微商">微商</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="抖音">抖音</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="实体店">实体店</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="跨境电商">跨境电商</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="其他">其他</label>
+            </div>
+            <input type="hidden" id="cust_channel_types" value="">
+          </div>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">动销次数</div>
+          <div id="cust_move_cnt_select_wrap">
+            <select id="cust_move_cnt" class="searchSelect" onchange="custDetail_onMoveCntChange()">
+              <option value="0">0</option>
+              <option value="ge1">≥1</option>
+              <option value="ge3">≥3</option>
+              <option value="ge5">≥5</option>
+              <option value="ge10">≥10</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+          <div id="cust_move_cnt_custom_wrap" style="display:none;">
+            <input id="cust_move_cnt_custom_value" type="number" class="searchInput" placeholder="自定义动销次数" min="0" />
+          </div>
+        </div>
+
+        <div class="custdetail-field amount-field">
+          <div class="item-title">进货总额（万元）</div>
+          <div class="custdetail-subrow" style="margin-top:0;">
+            <input id="cust_amount_min" type="number" class="searchInput" placeholder="最小值" min="0" step="0.01" />
+            <span>～</span>
+            <input id="cust_amount_max" type="number" class="searchInput" placeholder="最大值" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">客户等级</div>
+          <div class="custdetail-multi" data-hidden-id="cust_level">
+            <div class="custdetail-multi-display" tabindex="0">请选择</div>
+            <div class="custdetail-multi-panel">
+              <div class="custdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+              <label class="custdetail-multi-option"><input type="checkbox" value="A类">A类</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="B类">B类</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="C类">C类</label>
+            </div>
+            <input type="hidden" id="cust_level" value="">
+          </div>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">最近进货时间</div>
+          <select id="cust_last_buy" class="searchSelect">
+            <option value="30">30天内</option>
+            <option value="60">60天内</option>
+            <option value="90">90天内</option>
+            <option value="gt90">&gt;90天</option>
+          </select>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">合作时长</div>
+          <select id="cust_coop_days" class="searchSelect">
+            <option value="lt30">&lt;30天(新客)</option>
+            <option value="30_180">30-180天</option>
+            <option value="180_365">180-365天</option>
+            <option value="gt365">&gt;365天</option>
+          </select>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">主营品类</div>
+          <div class="custdetail-multi" data-hidden-id="cust_main_category">
+            <div class="custdetail-multi-display" tabindex="0">请选择</div>
+            <div class="custdetail-multi-panel">
+              <div class="custdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+              <label class="custdetail-multi-option"><input type="checkbox" value="护肤">护肤</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="彩妆">彩妆</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="个护">个护</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="香水">香水</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="其他">其他</label>
+            </div>
+            <input type="hidden" id="cust_main_category" value="">
+          </div>
+        </div>
+
+        <div class="custdetail-field">
+          <div class="item-title">品牌偏好</div>
+          <div class="custdetail-multi" data-hidden-id="cust_brand_pref" id="cust_brand_pref_multi">
+            <div class="custdetail-multi-display" tabindex="0">请选择</div>
+            <div class="custdetail-multi-panel" id="cust_brand_pref_panel">
+              <div class="custdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+              <label class="custdetail-multi-option"><input type="checkbox" value="Kanebo">Kanebo</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="ETVOS">ETVOS</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="ROAliv">ROAliv</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="OSAJI">OSAJI</label>
+              <label class="custdetail-multi-option"><input type="checkbox" value="其他">其他</label>
+            </div>
+            <input type="hidden" id="cust_brand_pref" value="">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="custdetail-actions">
+        <div class="bg-emerald font-w btn" style="background:#000; color:#fff;" onclick="custDetail_onSearch()">查 询</div>
+        <div class="bg-Rgray font-black btn" style="background:#EEEEEE; color:#000;" onclick="custDetail_onReset()">重 置</div>
+      </div>
+    </div>
+
+    <div id="cust_detail_result" style="margin-top: 20px;"></div>
+  </div>
+
+  <script>
+    function getDomValue(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+    function focusDom(id) {
+      var el = document.getElementById(id);
+      if (el && typeof el.focus === 'function') el.focus();
+    }
+
+    function custDetail_onPeriodChange() {
+      var v = getDomValue('cust_stat_period');
+      var selWrap = document.getElementById('cust_stat_period_select_wrap');
+      var customWrap = document.getElementById('cust_stat_period_custom_wrap');
+      if (!selWrap || !customWrap) return;
+      if (v === 'custom') {
+        selWrap.style.display = 'none';
+        customWrap.style.display = 'block';
+        setTimeout(function(){ focusDom('cust_stat_period_custom_value'); }, 0);
+      } else {
+        selWrap.style.display = 'block';
+        customWrap.style.display = 'none';
+        var inp = document.getElementById('cust_stat_period_custom_value');
+        if (inp) inp.value = '';
+      }
+    }
+
+    function custDetail_onMoveCntChange() {
+      var v = getDomValue('cust_move_cnt');
+      var selWrap = document.getElementById('cust_move_cnt_select_wrap');
+      var customWrap = document.getElementById('cust_move_cnt_custom_wrap');
+      if (!selWrap || !customWrap) return;
+      if (v === 'custom') {
+        selWrap.style.display = 'none';
+        customWrap.style.display = 'block';
+        setTimeout(function(){ focusDom('cust_move_cnt_custom_value'); }, 0);
+      } else {
+        selWrap.style.display = 'block';
+        customWrap.style.display = 'none';
+        var inp = document.getElementById('cust_move_cnt_custom_value');
+        if (inp) inp.value = '';
+      }
+    }
+
+    function custDetail_initMultiSelect(root) {
+      var display = root.querySelector('.custdetail-multi-display');
+      var panel = root.querySelector('.custdetail-multi-panel');
+      var hiddenId = root.getAttribute('data-hidden-id');
+      var hidden = hiddenId ? document.getElementById(hiddenId) : null;
+
+      function updateText() {
+        var checked = panel.querySelectorAll('input[type="checkbox"]:checked');
+        var values = Array.prototype.map.call(checked, function(c){ return c.value; });
+        if (hidden) hidden.value = values.join(',');
+        display.textContent = values.length ? values.join('、') : '请选择';
+      }
+
+      function open() {
+        panel.classList.add('open');
+      }
+      function close() {
+        panel.classList.remove('open');
+      }
+      function toggle() {
+        if (panel.classList.contains('open')) close();
+        else open();
+      }
+
+      display.addEventListener('click', function(e){
+        e.stopPropagation();
+        toggle();
+      });
+      display.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+      panel.addEventListener('click', function(e){
+        e.stopPropagation();
+      });
+
+      panel.querySelectorAll('button[data-action]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var act = btn.getAttribute('data-action');
+          var boxes = panel.querySelectorAll('input[type="checkbox"]');
+          boxes.forEach(function(b){ b.checked = (act === 'all'); });
+          if (act === 'clear') boxes.forEach(function(b){ b.checked = false; });
+          updateText();
+        });
+      });
+
+      panel.querySelectorAll('input[type="checkbox"]').forEach(function(box){
+        box.addEventListener('change', updateText);
+      });
+
+      updateText();
+
+      return { updateText: updateText, close: close };
+    }
+
+    function custDetail_initAllMultiSelects() {
+      var instances = [];
+      document.querySelectorAll('.custdetail-multi').forEach(function(root){
+        instances.push(custDetail_initMultiSelect(root));
+      });
+      document.addEventListener('click', function(){
+        document.querySelectorAll('.custdetail-multi-panel.open').forEach(function(p){
+          p.classList.remove('open');
+        });
+      });
+      return instances;
+    }
+
+    function custDetail_buildBrandOptionsFromSession() {
+      var panel = document.getElementById('cust_brand_pref_panel');
+      if (!panel) return;
+      try {
+        var brand_list = JSON.parse(sessionStorage.getItem('brand_list'));
+        if (!Array.isArray(brand_list) || brand_list.length === 0) return;
+
+        var actions = panel.querySelector('.custdetail-multi-actions');
+        panel.innerHTML = '';
+        if (actions) panel.appendChild(actions);
+
+        brand_list.forEach(function(b){
+          if (!b) return;
+          var name = (b.brand_name || '').trim();
+          if (!name) return;
+          var label = document.createElement('label');
+          label.className = 'custdetail-multi-option';
+          var input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = name;
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(name));
+          panel.appendChild(label);
+        });
+
+        var other = document.createElement('label');
+        other.className = 'custdetail-multi-option';
+        var otherInput = document.createElement('input');
+        otherInput.type = 'checkbox';
+        otherInput.value = '其他';
+        other.appendChild(otherInput);
+        other.appendChild(document.createTextNode('其他'));
+        panel.appendChild(other);
+      } catch (e) {
+      }
+    }
+
+    function custDetail_onSearch() {
+      var statSel = getDomValue('cust_stat_period');
+      var statCustom = getDomValue('cust_stat_period_custom_value');
+      var moveSel = getDomValue('cust_move_cnt');
+      var moveCustom = getDomValue('cust_move_cnt_custom_value');
+      var data = {
+        stat_period: (statSel === 'custom') ? ('custom:' + statCustom) : statSel,
+        cust_key: getDomValue('cust_key'),
+        channel_types: getDomValue('cust_channel_types'),
+        move_cnt: (moveSel === 'custom') ? ('custom:' + moveCustom) : moveSel,
+        amount_min: getDomValue('cust_amount_min'),
+        amount_max: getDomValue('cust_amount_max'),
+        level: getDomValue('cust_level'),
+        last_buy: getDomValue('cust_last_buy'),
+        coop_days: getDomValue('cust_coop_days'),
+        main_category: getDomValue('cust_main_category'),
+        brand_pref: getDomValue('cust_brand_pref')
+      };
+      var result = document.getElementById('cust_detail_result');
+      if (result) result.innerHTML = '';
+    }
+
+    function custDetail_onReset() {
+      document.getElementById('cust_stat_period').value = '30';
+      var spv = document.getElementById('cust_stat_period_custom_value'); if (spv) spv.value = '';
+      var spSelWrap = document.getElementById('cust_stat_period_select_wrap'); if (spSelWrap) spSelWrap.style.display = 'block';
+      var spCusWrap = document.getElementById('cust_stat_period_custom_wrap'); if (spCusWrap) spCusWrap.style.display = 'none';
+      custDetail_onPeriodChange();
+      document.getElementById('cust_key').value = '';
+
+      document.getElementById('cust_move_cnt').value = '0';
+      var mcv = document.getElementById('cust_move_cnt_custom_value'); if (mcv) mcv.value = '';
+      var mcSelWrap = document.getElementById('cust_move_cnt_select_wrap'); if (mcSelWrap) mcSelWrap.style.display = 'block';
+      var mcCusWrap = document.getElementById('cust_move_cnt_custom_wrap'); if (mcCusWrap) mcCusWrap.style.display = 'none';
+      custDetail_onMoveCntChange();
+      document.getElementById('cust_amount_min').value = '';
+      document.getElementById('cust_amount_max').value = '';
+      document.getElementById('cust_last_buy').value = '30';
+      document.getElementById('cust_coop_days').value = 'lt30';
+
+      document.querySelectorAll('.custdetail-multi-panel input[type="checkbox"]').forEach(function(b){ b.checked = false; });
+      document.querySelectorAll('.custdetail-multi input[type="hidden"]').forEach(function(h){ h.value = ''; });
+      document.querySelectorAll('.custdetail-multi-display').forEach(function(d){ d.textContent = '请选择'; });
+
+      var result = document.getElementById('cust_detail_result');
+      if (result) result.innerHTML = '';
+    }
+
+    custDetail_onPeriodChange();
+    custDetail_onMoveCntChange();
+    custDetail_buildBrandOptionsFromSession();
+    custDetail_initAllMultiSelects();
+  </script>
+</body>
+
+</html>
+
+

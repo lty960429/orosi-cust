@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顧客/営業担当登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <input id="mode_kbn" type="text" style="display: none;" value=""></input>
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00">
+          <div id="pageTitle"></div> 
+        </div>
+
+        <div id="search_area_1" class="col00 flexLayout layout-wrap">
+            <!-- 対象日 -->
+          <div>
+            <div class="item-title">対象日</div>
+            <input id="target_day" type="date" class="searchInput"></input>
+          </div>
+          <!-- 商品Brand -->
+          <div>
+            <div class="item-title">商品Brand</div>
+            <select id="brand_select" type="text" 
+              style="height: 35px; width: 200px;"
+              onchange="mstCustTantoList();"></select>
+          </div>
+
+          <!-- 顧客名検索 -->
+          <div style="position: relative;margin-left: 20px;">
+            <div class="item-title">顧客名検索</div>
+            <div class="flexLayout">
+              <input id="cust_key" type="text" 
+                onblur="getCustTantoCustList();" class="searchInput" style="width: 80px;" onclick="this.select();" ></input>
+              <select id="cust_selected" class="margin-l10" style="width: 300px;"
+                onchange="mstCustTantoList();">
+                <option></option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 当社営業担当 -->
+          <div style="position: relative;margin-left: 20px;">
+            <div class="item-title">当社営業担当</div>
+            <div class="flexLayout">
+              <select id="tanto_selected" style="width: 150px;height: 35px;"
+                onclick="getCustTantoTantoList();"
+                onchange="mstCustTantoList();"></select>
+            </div>
+          </div>
+
+          <!-- 注文有りのみを表示する -->
+          <div class="flexLayout align-start margin-t15" style="position: relative;margin-left: 20px;flex-direction: column;">
+            <label id="label_order_ari">
+              <input type="checkbox" id="order_ari" 
+                style="transform: scale(1.5); margin-right: 5px;" 
+                onchange="mstCustTantoList();" checked>注文有り</label>
+            
+            <label id="label_tanto_nasi">
+              <input type="checkbox" id="tanto_nasi" 
+                style="transform: scale(1.5); margin-right: 5px;" 
+                onclick="click_tanto_nasi();"
+                onchange="mstCustTantoList();" checked>営業担当登録無し</label>
+              
+          </div>
+              
+          <div id="search_area_2" style="width: 100%;" class="flexLayout just-end margin-t30">
+            <div class="actionbtn" onclick="mstCustTantoList();">検　索</div> 
+            <div id="btn_dl_brand_ranking" 
+              class="actionbtn" style="margin-left: 10px;" 
+              onclick="dlRankingListOut();">Ranking出力
+            </div> 
+          </div>
+        </div>
+    
+    </div>
+  </div>
+
+  <div class="content lg-content mx-auto">
+    <div class="page-layout">
+      <!-- 検索結果 -->
+      <div class="col00 lg-table">
+        <div class="f2 stickyTable col00" id="custtantolist"></div>
+      </div>
+    </div>
+  </div>
+  
+  </div>
+  </div>
+
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id ="pop-up-window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  var brand_list = JSON.parse(sessionStorage.getItem('brand_list'));
+  var html = `<option value=""></option>`;
+  brand_list.forEach(brand => {
+      html += `
+      <option value="${brand.brand_cd}">${brand.brand_name}</option>
+      `;
+  });
+  document.getElementById("brand_select").innerHTML = html;
+
+</script>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("mstCustTantoList","","");</script>
+<script type="text/javascript">mstCustTantoList();</script>
+<script type="text/javascript">getCustTantoTantoList();</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+</html>

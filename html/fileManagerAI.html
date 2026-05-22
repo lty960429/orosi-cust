@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+    <title>AI助手(知識投入)</title>
+    <link rel="stylesheet" type="text/css" href="http://unpkg.com/iview/dist/styles/iview.css">
+
+    <style>
+        body {
+            font-family: Helvetica, Arial, "Microsoft Yahei";
+            padding: 20px
+        }
+
+        .upload-drop-area {
+            border: 2px dashed #d9d9d9;
+            padding: 30px;
+            text-align: center;
+            border-radius: 6px
+        }
+
+        .file-actions .ivu-btn {
+            margin-right: 6px
+        }
+
+        .status-text {
+            margin-left: 8px
+        }
+
+        .table-wrap {
+            margin-top: 20px
+        }
+
+        .upload-demo {
+            width: 100%;
+        }
+
+        .el-upload {
+            width: 100% !important;
+        }
+
+        .el-upload-dragger {
+            width: 100% !important;
+        }
+
+        .form-wrap {
+            margin: 20px 0;
+        }
+        .el-dialog__body{
+            padding: 30px 0 !important;
+        }
+        .pdf-container {
+            /* //max-height: 600px; */
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+        canvas {
+            display: block;
+            /*margin: 10px auto;*/
+            border: 1px solid #aaa;
+        }
+        .docx-wrapper {
+            background: gray;
+            padding: 30px;
+            padding-bottom: 0px;
+            display: flex;
+            /* //flex-flow: unset !important; */
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <h3>AI助手(知識投入)</h3>
+    <el-card class="box-card">
+        <div v-show="dragging" class="drag-overlay">松开鼠标上传文件</div>
+        <el-form :model="uploadForm" label-width="200px" class="demo-ruleForm">
+            <el-form-item label="是否覆盖同名文件" prop="override">
+                <el-radio-group v-model="uploadForm.override">
+                    <el-radio :label="0">不覆盖</el-radio>
+                    <el-radio :label="1">覆盖</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="是否打开'质量嵌入'模式" prop="quality_mode">
+                <el-radio-group v-model="uploadForm.quality_mode">
+                    <el-radio :label="0">不开启</el-radio>
+                    <el-radio :label="1">开启</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="文件" prop="file_name">
+                <!-- Element UI Upload 组件 -->
+                <div style="display: flex; flex-direction: column; align-items: center; width: 80%; margin: 0 auto; gap: 20px;">
+                    <el-upload
+                            class="upload-demo"
+                            drag
+                            multiple
+                            :file-list="fileList"
+                            :before-upload="beforeUpload"
+                            :on-change="handleChange"
+                            style="width: 100%;">
+                        <i class="el-icon-upload"></i>
+                        <div class="el-upload__text">将文件拖拽任何处，或点击上传</div>
+                    </el-upload>
+                    <el-progress :percentage="progressPercent" style="width: 100%;"></el-progress>
+                </div>
+            </el-form-item>
+            <el-form-item style="text-align: center;">
+                <el-button type="primary" @click="uploadClick()">上传</el-button>
+            </el-form-item>
+        </el-form>
+
+    </el-card>
+    <el-card class="box-card" style="margin-top: 20px;">
+    <div class="form-wrap">
+        <el-form :inline="true" :model="serchItem" class="demo-form-inline">
+            <el-form-item label="展示范围">
+                <el-select v-model="serchItem.folder" placeholder="展示范围">
+                    <el-option v-for="item in folderList" :label="item.label" :value="item.value"></el-option>
+                    <!--                    <el-option label="仅本人" value="shanghai"></el-option>-->
+                </el-select>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" @click="onSubmit">查询</el-button>
+            </el-form-item>
+        </el-form>
+    </div>
+
+    <!-- 文件表格 -->
+    <div class="table-wrap">
+        <el-table :data="files" stripe style="width: 100%">
+            <el-table-column prop="fileName" label="文件名称" :formatter="formatFileName"
+                             width="500px"></el-table-column>
+            <el-table-column prop="size" label="文件大小" :formatter="formatSize" width="100px"></el-table-column>
+            <el-table-column prop="lastModified" label="文件上传时间" :formatter="formatDate"></el-table-column>
+            <el-table-column prop="updateTime" label="文件修改时间" :formatter="formatDate"></el-table-column>
+            <el-table-column label="操作">
+                <template slot-scope="scope">
+                    <div class="file-actions">
+                        <el-button size="mini" type="danger" @click="deleteFile(scope.row)">删除</el-button>
+                        <el-button size="mini" type="primary" @click="showFile(scope.row)">预览</el-button>
+                        <el-button size="mini" type="primary" @click="downloadFile(scope.row)">下载</el-button>
+                    </div>
+                </template>
+            </el-table-column>
+        </el-table>
+    </div>
+    </el-card>
+    <el-dialog title="文件预览" :visible.sync="showPdf" center @opened="onDialogOpened" :destroy-on-close="true">
+        <div v-if="fileType == 'pdf'" class="pdf-container">
+            <div id="pdf" ></div>
+        </div>
+        <div v-if="fileType == 'word'" class="pdf-container" style="padding: 10px">
+            <div id="docx"></div>
+        </div>
+        <div v-if="fileType == 'excel'" class="pdf-container">
+            <div id="excel" style="height: 100vh"></div>
+        </div>
+        <div v-if="fileType == 'image'">
+            <el-image :src="showFileUrl"></el-image>
+        </div>
+        <div v-if="fileType == 'text'" v-html="textContent" style="padding: 20px">
+        </div>
+    </el-dialog>
+</div>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<!-- Vue 2 -->
+<script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<!-- axios -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+<script src="https://unpkg.com/docx-preview/dist/docx-preview.min.js"></script>
+<link rel="stylesheet" href="../js/js-preview-lib/excel.css" />
+<link rel="stylesheet" href="../js/js-preview-lib/docx.css" />
+<script src="../js/js-preview-lib/excel.umd.js"></script>
+<script src="../js/js-preview-lib/pdf.umd.js"></script>
+<script src="../js/js-preview-lib/docx.umd.js"></script>
+<script type="module">
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                showPdf:false,
+                folderList: [],
+                serchItem: {
+                    folder: '',
+                },
+                progressPercent: 0,
+                fileList: [],
+                files: [],
+                dragging: false,
+                memInfo: {},
+                showFileUrl: '',
+                pages: [],
+                fileType:"",
+                textContent:'',
+                myPreviewer: null,
+                uploadForm:{
+                    override: 0,
+                    quality_mode:0,
+                    user_id:'',
+                    auth_gp:0,
+                    file_name:''
+                },
+                file: null,
+            }
+        },
+        async mounted() {
+            var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+            if (!mem_info) {
+                this.gotologin();
+            }
+            console.log(mem_info);
+            this.memInfo = mem_info;
+            this.uploadForm.user_id = mem_info.user_id;
+            this.uploadForm.auth_gp = mem_info.kengen_cd;
+            await this.onload();
+            // 绑定全局拖拽事件
+            window.addEventListener('dragover', this.handleDragOver);
+            window.addEventListener('dragleave', this.handleDragLeave);
+            window.addEventListener('drop', this.handleDrop);
+        },
+        beforeDestroy() {
+            window.removeEventListener('dragover', this.handleDragOver);
+            window.removeEventListener('dragleave', this.handleDragLeave);
+            window.removeEventListener('drop', this.handleDrop);
+        },
+        methods: {
+            gotologin() {
+                var href_url = rootPath + "/html/login.html";
+                window.location.replace(href_url);
+                return;
+            },
+            async uploadClick(){
+                if(!this.file){
+                    this.$message.error('请选择文件');
+                    return;
+                }
+                await this.uploadFile(this.file);
+                this.callWebhook();
+            },
+            callWebhook() {
+                const baseURL = "https://n8n.i-smart-city.com/webhook/unirag_rag";
+
+                const params = new URLSearchParams({
+                    override: String(this.uploadForm.override),
+                    user_id: String(this.uploadForm.user_id),
+                    auth_gp: String(this.uploadForm.auth_gp),
+                    quality_mode: String(this.uploadForm.quality_mode),
+                    file_name: String(this.uploadForm.file_name)
+                });
+
+                const finalURL = `${baseURL}?${params.toString()}`;
+
+                console.log("GET URL =>", finalURL);
+
+                axios.get(finalURL)
+                    .then(res => {
+                        this.$message.success("上传成功");
+                        console.log(res.data);
+                    })
+                    .catch(err => {
+                        this.$message.error("上传失败");
+                        console.error(err);
+                    });
+            },
+            async onload() {
+                const loading = this.$loading({
+                    lock: true,
+                    text: '加载中...',
+                    spinner: 'el-icon-loading',
+                    background: 'rgba(0, 0, 0, 0.3)'
+                });
+
+                try {
+                    // 获取文件夹列表
+                    await this.getFolderList();
+                    // 获取文件列表
+                    await this.getFileList();
+                } catch (err) {
+                    console.error('加载失败：', err);
+                    this.$message.error('加载失败');
+                } finally {
+                    loading.close();
+                }
+            },
+            async getFileList() {
+                var that = this;
+                if(!that.serchItem.folder){
+                   console.log("文件夹为空");
+                   return;
+                }
+                await axios.post(lambdaUrl_file_operation, {
+                    kengenCd: that.memInfo.kengen_cd,
+                    action: "get_file_list",
+                    folder: that.serchItem.folder,
+                    userId: that.memInfo.user_id,
+                    tempId: that.memInfo.temp_id
+                })
+                    .then(resp => {
+                        var resData = resp.data;
+                        that.checkOnline(resData);
+                        if (resData.status_Code == 200 && Array.isArray(resData.data)) {
+                            that.files = resData.data.sort((a, b) => {
+                                return new Date(b.lastModified) - new Date(a.lastModified);
+                            });
+                        } else {
+                            that.files = [];
+                        }
+                    })
+            },
+            async getFolderList() {
+                var that = this;
+                await axios.post(lambdaUrl_file_operation, {
+                    kengenCd: that.memInfo.kengen_cd,
+                    action: "get_folder_list",
+                    userId: that.memInfo.user_id,
+                    tempId: that.memInfo.temp_id
+                })
+                    .then(resp => {
+                        var resData = resp.data;
+                        that.checkOnline(resData);
+                        if (resData.status_Code == 200) {
+                            var data = resData.data;
+                            var list = [];
+                            data.forEach(element => {
+                                var item = {
+                                    label: element.name,
+                                    value: element.key
+                                }
+                                list.push(item);
+                            })
+                            that.folderList = list;
+                            if (that.folderList.length > 0) {
+                                that.serchItem.folder = that.folderList[0].value;
+                            }
+                        }
+                    })
+                    .catch(() => {
+                    })
+            },
+            handleDrop(e) {
+                var that = this;
+                e.preventDefault();
+                this.dragging = false;
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files.length) {
+                    for (const file of dt.files) {
+                        that.fileList = [file];
+                        that.file=file;
+                        that.uploadForm.file_name = file.name;
+                    }
+                }
+            },
+            handleDragOver(e) {
+                e.preventDefault();
+                this.dragging = true;
+            },
+            handleDragLeave(e) {
+                this.dragging = false;
+            },
+            addFileAndUpload(file) {
+                const id = Date.now() + Math.random().toString(16).slice(2);
+                const item = {
+                    id,
+                    name: file.name,
+                    size: file.size,
+                    createdAt: Date.now(),
+                    percent: 0,
+                    status: 'ready',
+                    rawFile: file
+                };
+                this.uploadFile(item);
+            },
+            handleChange(file, fileList) {
+                // console.log("file:", file);
+                // this.fileList = [file];
+                // this.file=file;
+                // this.uploadForm.file_name = file.name;
+            },
+            beforeUpload(file) {
+                console.log("file:", file);
+                // this.fileList = [file];
+                this.progressPercent=0;
+                this.fileList = [file];
+                this.file=file;
+                this.uploadForm.file_name = file.name;
+                return false;
+                // return false;
+            },
+            async uploadFile(fileData) {
+                var that = this;
+                this.progressPercent = 0;
+                console.log("item.rawFile:", fileData);
+                const fileList = [fileData].map((f) => ({
+                    fileName: f.name,
+                    contentType: f.type,
+                }));
+                // todo
+                const res = await fetch(lambdaUrl_file_operation, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "get_upload_file_url",
+                        files: fileList,
+                        kengenCd: that.memInfo.kengen_cd,
+                        userId: that.memInfo.user_id,
+                        tempId: that.memInfo.temp_id,
+                        updateTime: fileData.lastModifiedDate
+                    }),
+                    headers: {"Content-Type": "application/json"}
+                });
+
+                const resJson = await res.json();
+                console.log("getUpUrls data:", JSON.stringify(resJson));
+                that.checkOnline(resJson);
+                if (resJson.status_Code == 200) {
+                    console.log("getUpUrls data:", JSON.stringify(resJson));
+
+                    await Promise.all(
+                        resJson.data.map(async ({fileName, upUrl}) => {
+                            const file = [fileData].find((f) => f.name === fileName);
+                            var res = await this.upload(upUrl, file, fileName);
+                            console.log("upload res:", res);
+                        })
+                    );
+
+                    await that.onload();
+                }
+            },
+            deleteFile(row) {
+                var that = this;
+                this.$confirm(`确定删除 ${row.fileName} 吗？`, '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(async () => {
+                    await axios.post(lambdaUrl_file_operation, {
+                        kengenCd: that.memInfo.kengen_cd,
+                        action: "delete_file",
+                        fileKey: row.path,
+                        userId: that.memInfo.user_id,
+                        tempId: that.memInfo.temp_id
+                    })
+                        .then(async resp => {
+                            var resData = resp.data;
+                            that.checkOnline(resData);
+                            if (resData.status_Code == 200) {
+                                this.$message({
+                                    message: '删除成功',
+                                    type: 'success'
+                                });
+                                that.getFileList();
+                                return;
+                            }
+                            this.$message({
+                                message: '删除失败',
+                                type: 'error'
+                            });
+                        })
+                }).catch(() => {
+                });
+            },
+            async showFile(row) {
+                try {
+                    const that = this;
+                    const resp = await axios.post(lambdaUrl_file_operation, {
+                        kengenCd: that.memInfo.kengen_cd,
+                        action: "downlod_file",
+                        fileKey: row.path,
+                        userId: that.memInfo.user_id,
+                        tempId: that.memInfo.temp_id
+                    });
+
+                    const resData = resp.data;
+                    that.checkOnline(resData);
+
+                    if (resData.status_Code !== 200) {
+                        this.$message.error('文件获取失败');
+                        return;
+                    }
+
+                    const fileBase64 = resData.data.fileBase64; // Base64 字符串
+                    const fileName = resData.data.fileName;     // 文件名
+                    const contentType = resData.data.contentType; // MIME 类型
+
+                    const byteChars = atob(fileBase64);
+                    const byteArray = new Uint8Array([...byteChars].map(ch => ch.charCodeAt(0)));
+                    const blob = new Blob([byteArray], { type: contentType });
+                    const url = URL.createObjectURL(blob);
+
+                    // 预览 PDF
+                    if (contentType === 'application/pdf') {
+                        // 设置到 data，打开弹窗
+                        this.showFileUrl = url;
+                        this.fileBase64=fileBase64;
+                        this.showPdf = true;
+                        this.fileType = 'pdf';
+                    } // Word
+                    else if (contentType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+                        contentType === 'application/msword') {
+                        this.fileBase64=fileBase64;
+                        this.showPdf = true;
+                        this.fileType = 'word';
+                        this.showFileUrl = url;
+                    }else if (contentType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+                        contentType === 'application/vnd.ms-excel') {
+                        this.fileBase64=fileBase64;
+                        this.showPdf = true;
+                        this.fileType = 'excel';
+                        this.showFileUrl = url;
+                    }else if (contentType === 'image/png') {
+                        this.fileBase64=fileBase64;
+                        this.showPdf = true;
+                        this.fileType = 'image';
+                        this.showFileUrl = url;
+                    }
+                    else {
+                        var text = new TextDecoder('utf-8').decode(byteArray);
+                        text=text.replace(/\n/g, "<br>");
+                        console.log("text:", text);
+                        this.textContent=text;
+                        this.showPdf = true;
+                        this.fileType = 'text';
+                    }
+                } catch (err) {
+                    console.error('文件预览失败', err);
+                    this.$message.error('文件预览失败');
+                }
+            },
+            onDialogOpened() {
+
+                console.log("this.fileType:", this.fileType, "this.showFileUrl:", this.showFileUrl);
+                if (this.fileType === 'pdf') {
+                    this.renderPdf();
+                }
+                if (this.fileType === 'word') {
+                    this.renderWord();
+                }
+                if (this.fileType === 'excel') {
+                    console.log("excelFileBase64:", this.excelFileBase64);
+                    this.renderExcel();
+                }
+            },
+            async downloadFile(row) {
+                var that = this;
+                await axios.post(lambdaUrl_file_operation, {
+                    kengenCd: that.memInfo.kengen_cd,
+                    action: "downlod_file",
+                    fileKey: row.path,
+                    userId: that.memInfo.user_id,
+                    tempId: that.memInfo.temp_id
+                })
+                    .then(async resp => {
+                        var resData = resp.data;
+                        that.checkOnline(resData);
+                        if (resData.status_Code == 200) {
+                            await this.doDownloadFile(resData.data.fileBase64, resData.data.fileName, resData.data.contentType);
+                        }
+                    })
+            },
+            async doDownloadFile(fileBase64, fileName, contentType) {
+                const binaryString = atob(fileBase64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+
+                const blob = new Blob([bytes], {type: contentType});
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+            },
+            formatSize(data) {
+                var size = data.size;
+                return (size / 1024 / 1024).toFixed(2) > 0.01 ? (size / 1024 / 1024).toFixed(2) + 'MB' : (size / 1024).toFixed(2) + 'KB';
+            },
+            formatDate(row, column, cellValue) {
+                if(!cellValue){
+                    return '';
+                }
+                return new Date(cellValue).toLocaleString();
+            },
+            formatFileName(data) {
+                return data.fileName;
+            },
+            async upload(upUrl, file, fileName) {
+                var that = this;
+                try {
+                    var percentCompleted = 0;
+                    await axios.put(upUrl, file, {
+                        headers: {
+                            'Content-Type': file.type
+                        },
+                        onUploadProgress: function (progressEvent) {
+                            percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                            that.progressPercent = percentCompleted;
+                        }
+                    });
+
+                    console.log("percentCompleted:", percentCompleted);
+                    return percentCompleted;
+                } catch (error) {
+                    console.error("Upload failed:", error);
+                    return -1;
+                }
+            },
+            onSubmit() {
+                this.getFileList();
+            },
+            checkOnline(data){
+            },
+            renderPdf() {
+                const that = this;
+                this.myPreviewer = jsPreviewPdf.init(document.getElementById('pdf'), {
+                    onError: (e)=>{
+                        console.log('发生错误', e)
+                    },
+                    onRendered: ()=>{
+                        console.log('渲染完成')
+                    }
+                });
+                this.myPreviewer.preview(that.showFileUrl)
+            },
+            renderWord() {
+                const that = this;
+                this.myPreviewer = jsPreviewDocx.init(document.getElementById('docx'));
+                this.myPreviewer.preview(that.showFileUrl).then(()=>{
+                    console.log('预览完成');
+                }).catch(e=>{
+                    console.log('预览失败', e);
+                })
+            },
+            renderExcel(){
+                const that = this;
+                console.log("that.showFileUrl:", that.showFileUrl);
+                try {
+                    this.myPreviewer = jsPreviewExcel.init(document.getElementById('excel'));
+                    this.myPreviewer.preview(that.showFileUrl).then(()=>{
+                        console.log('预览完成');
+                    }).catch(e=>{
+                        console.log('预览失败', e);
+                    })
+                } catch (err) {
+                    console.error("Excel 渲染失败", err);
+                    excelContainer.innerHTML =
+                        '<p style="color:red;">无法渲染 Excel 文件</p>';
+                }
+            }
+        }
+    })
+</script>
+</body>
+</html>

@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quotation出力</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+  <style>
+    .quotation-container {
+      padding: 100px 20px 20px 280px;
+    }
+    .quotation-search-area {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-row:last-of-type {
+      margin-bottom: 0;
+    }
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .search-field .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .search-field select,
+    .search-field input[type="text"] {
+      min-width: 0;
+      width: auto;
+      height: 36px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-sizing: border-box;
+    }
+    .search-field select {
+      padding-right: 24px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    .search-field select:focus,
+    .search-field input[type="text"]:focus {
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74,144,217,0.15);
+      background: #fff;
+    }
+    .search-field .searchInput,
+    .search-field .searchSelect {
+      width: auto;
+      height: 36px;
+    }
+    .search-field .margin-l10 {
+      margin-left: 6px;
+    }
+    .search-field .margin-r10 {
+      margin-right: 6px;
+    }
+    .granularity-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .granularity-field .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .granularity-group {
+      display: flex;
+      gap: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .g-dropdown {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .g-dropdown:first-child .g-dropdown-trigger {
+      border-radius: 4px 0 0 4px;
+      border-right: none;
+    }
+    .g-dropdown:last-child .g-dropdown-trigger {
+      border-radius: 0 4px 4px 0;
+    }
+    .g-dropdown-trigger {
+      border: 1px solid #d0d0d0;
+      padding: 0 10px;
+      height: 36px;
+      line-height: 36px;
+      background: #fafafa;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #333;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      user-select: none;
+      white-space: nowrap;
+      gap: 6px;
+      box-sizing: border-box;
+    }
+    .g-dropdown-trigger:hover {
+      border-color: #bbb;
+      background: #f5f5f5;
+    }
+    .g-dropdown-trigger.open {
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74,144,217,0.15);
+      background: #fff;
+      position: relative;
+      z-index: 10001;
+    }
+    .g-dropdown-trigger .arrow {
+      font-size: 11px;
+      color: #999;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+    .g-dropdown-trigger.open .arrow {
+      transform: rotate(180deg);
+    }
+    .g-dropdown-panel {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      width: 100%;
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      z-index: 10000;
+      display: none;
+      overflow: hidden;
+      animation: panelFadeIn 0.2s ease;
+      box-sizing: border-box;
+    }
+    .g-dropdown:first-child .g-dropdown-panel {
+      left: 0;
+    }
+    .g-dropdown:last-child .g-dropdown-panel {
+      left: -1px;
+      min-width: calc(100% + 1px);
+    }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .g-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.12s;
+      white-space: nowrap;
+    }
+    .g-option:hover {
+      background: #f0f4ff;
+    }
+    .g-option.active {
+      background: #e3ecfa;
+      font-weight: 600;
+      color: #1a5bbf;
+    }
+    .g-option input[type="checkbox"] {
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: #4a90d9;
+    }
+    #granularityContainer {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+    #granularityContainer::-webkit-scrollbar {
+      width: 6px;
+    }
+    #granularityContainer::-webkit-scrollbar-track {
+      background: #f5f5f5;
+    }
+    #granularityContainer::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 3px;
+    }
+    .brand-group {
+      margin-bottom: 6px;
+    }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 8px;
+      background: #f7f8fa;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+    .brand-header:hover {
+      background: #eef0f4;
+    }
+    .brand-header input {
+      margin: 0;
+      cursor: pointer;
+    }
+    .brand-items {
+      padding-left: 24px;
+      display: none;
+    }
+    .brand-items.show {
+      display: block;
+    }
+    .brand-items label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 13px;
+      border-radius: 3px;
+      transition: background 0.12s;
+    }
+    .brand-items label:hover {
+      background: #f0f4ff;
+    }
+    .brand-items input {
+      margin: 0;
+      cursor: pointer;
+    }
+    .toggle-icon {
+      font-size: 11px;
+      color: #aaa;
+      width: 14px;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .selected-info {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #f0f7ff;
+      border: 1px solid #d6e8ff;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #2c6b9e;
+    }
+    .quotation-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+    .result-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .result-table th {
+      background: #d9e3f1;
+      font-weight: 500;
+      padding: 10px 8px;
+      border: 1px solid #bec7d3;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .result-table td {
+      padding: 8px;
+      border: 1px solid #bec7d3;
+      text-align: center;
+    }
+    .result-table tr:nth-child(even) {
+      background: #f8f8f8;
+    }
+    .result-table tr:hover {
+      background: #eef4fb;
+    }
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .export-dialog {
+      width: 420px;
+    }
+    .export-dialog-header {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 18px 24px;
+      border-bottom: 1px solid #e8e8e8;
+      color: #333;
+    }
+    .export-dialog-body {
+      padding: 20px 24px;
+    }
+    .export-field {
+      margin-bottom: 16px;
+    }
+    .export-field:last-child {
+      margin-bottom: 0;
+    }
+    .export-field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+    .export-field input[type="text"] {
+      width: 100%;
+      height: 34px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .export-field input[type="text"]:focus {
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74,144,217,0.15);
+    }
+    .export-field textarea {
+      width: 100%;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+      resize: vertical;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .export-field textarea:focus {
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74,144,217,0.15);
+    }
+    .export-dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 24px;
+      border-top: 1px solid #e8e8e8;
+    }
+    .export-btn-confirm {
+      /*background: #444 !important;*/
+    }
+    .export-btn-confirm:hover {
+      background: #154a9e !important;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .history-table th {
+      background: #f5f7fa;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #e0e0e0;
+      white-space: nowrap;
+    }
+    .history-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      color: #444;
+    }
+    .history-table tr:hover td {
+      background: #f8f9ff;
+    }
+    .history-table .history-download {
+      color: #1a5bbf;
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 500;
+    }
+    .history-table .history-download:hover {
+      color: #0d3d8a;
+    }
+    .history-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+    .history-loading {
+      padding: 40px 20px;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+    }
+
+    #pop-up_history {
+      display: none;
+    }
+    .overlay_history {
+      display: none;
+    }
+    #pop-up_history:checked + .overlay_history {
+      display: block;
+      z-index: 9999;
+      background-color: #00000070;
+      position: fixed;
+      width: 100%;
+      height: 100vh;
+      top: 0;
+      left: 0;
+    }
+    .window_history {
+      width: 70%;
+      height: 70%;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border-radius: 6px;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      z-index: 10000;
+    }
+    .window_history .close {
+      position: sticky;
+      top: 0;
+      float: right;
+      margin: 10px 14px 0 0;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 1;
+      color: #999;
+    }
+    .window_history .close:hover {
+      color: #333;
+    }
+    #popuppage_history {
+      padding: 20px 24px 24px 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="quotation-container">
+    <div class="quotation-search-area">
+      <div class="flexLayout just-content col00" style="margin-bottom:20px;">
+        <div id="pageTitle"></div>
+      </div>
+      <div class="search-row">
+        <div class="search-field" style="width: 340px; flex: none;">
+          <span class="field-label">指定顧客</span>
+          <div class="flexLayout" style="width:100%;">
+            <input id="cust_key" type="text" onblur="getCustList();" class="searchInput" style="width: 100px; flex: none;" onclick="this.select();">
+            <select id="cust_cd" class="searchSelect margin-l10 margin-r10" style="width: calc(100% - 120px); flex: none;" onchange="onCustCdSelectChange();">
+              <option></option>
+            </select>
+          </div>
+          <input id="custCd" type="hidden">
+        </div>
+
+        <div class="search-field" style="width: 130px; flex: none;">
+          <select id="custGroupCd" onchange="onCustGroupCdChange()" style="width: 100%;">
+            <option value="">折扣分组</option>
+          </select>
+        </div>
+
+        <div class="search-field" style="width: 160px; flex: none;">
+          <span class="field-label">言語</span>
+          <select id="langSelect"  style="width: 100%;">
+<!--            <select id="langSelect" onchange="onLangChange()" style="width: 100%;">-->
+            <option value="zh">中文</option>
+            <option value="jp">日本語</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="granularity-field" style="width: 380px; flex: none;">
+          <span class="field-label">指定粒度</span>
+          <div class="granularity-group">
+            <div class="g-dropdown" id="typeDropdown" style="width: 100px; flex: none;">
+              <div class="g-dropdown-trigger" id="typeTrigger">
+                <span id="typeText">品牌</span>
+                <span class="arrow">▼</span>
+              </div>
+              <div class="g-dropdown-panel" id="typePanel">
+                <div class="g-option" data-value="brand">品牌</div>
+                <div class="g-option" data-value="item">商品</div>
+              </div>
+            </div>
+            <div class="g-dropdown" id="valueDropdown" style="width: calc(100% - 100px); flex: none;">
+              <div class="g-dropdown-trigger" id="valueTrigger">
+                <span id="valueText">選択してください</span>
+                <span class="arrow">▼</span>
+              </div>
+              <div class="g-dropdown-panel" id="valuePanel">
+                <div id="granularityContainer"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="selectedInfo" class="selected-info" style="display: none;"></div>
+
+      <div class="quotation-actions">
+        <div class="actionbtn" onclick="generateQuotation();">検　索</div>
+        <div class="actionbtn" id="exportBtn" onclick="showExportDialog();" style="display:none;">PDF出力</div>
+        <div class="actionbtn" onclick="getQuotationHistory();">历史记录</div>
+        <div class="actionbtn" onclick="clearAll();">Reset</div>
+      </div>
+    </div>
+
+    <div id="resultArea" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size: 16px;font-weight: 600;">見積結果</div>
+      </div>
+      <div id="resultTableWrap" class="result-table-wrap"></div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <iconify-icon icon="eos-icons:bubble-loading" style="font-size:80px;"></iconify-icon>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div class="popup-content f2" id="messageContainer"></div>
+      <div class="popup-content f2" id="exportContainer" style="display:none;">
+        <div class="export-dialog">
+          <div class="export-dialog-header">PDF出力設定</div>
+          <div class="export-dialog-body">
+            <div class="export-field">
+              <span class="export-field-label">有効期限</span>
+              <input type="text" id="exportValidTime" placeholder="例: 2026-06-30" maxlength="10">
+            </div>
+            <div class="export-field">
+              <span class="export-field-label">備考</span>
+              <textarea id="exportDes" placeholder="任意入力（96文字以内）" rows="3" maxlength="96"></textarea>
+            </div>
+          </div>
+          <div class="export-dialog-footer">
+            <div class="actionbtn export-btn-confirm" onclick="confirmExport();">出力</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史记录弹框 -->
+  <input type="checkbox" id="pop-up_history">
+  <div class="overlay_history">
+    <div class="window_history">
+      <label class="close" for="pop-up_history">×</label>
+      <div id="popuppage_history"></div>
+    </div>
+  </div>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+
+
+  function getLang() {
+    return document.getElementById('langSelect').value;
+  }
+
+  function onLangChange() {
+    getBrandAndItemSimpleAll();
+  }
+  function getItemName(item, lang) {
+    switch(lang) {
+      case 'en': return item.item_name_en|| item.item_name || '';
+      case 'jp': return item.item_name_jp|| item.item_name || '';
+      default: return item.item_name; // 中文
+    }
+  }
+
+  function closeTypeDropdown() {
+    var panel = document.getElementById('typePanel');
+    var trigger = document.getElementById('typeTrigger');
+    panel.style.display = 'none';
+    trigger.classList.remove('open');
+  }
+
+  function closeValueDropdown() {
+    var panel = document.getElementById('valuePanel');
+    var trigger = document.getElementById('valueTrigger');
+    panel.style.display = 'none';
+    trigger.classList.remove('open');
+  }
+
+  function closeAllDropdowns() {
+    closeTypeDropdown();
+    closeValueDropdown();
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var typeTrigger = document.getElementById('typeTrigger');
+    var typePanel = document.getElementById('typePanel');
+    var valueTrigger = document.getElementById('valueTrigger');
+    var valuePanel = document.getElementById('valuePanel');
+
+    if (typeTrigger && typePanel) {
+      typeTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeValueDropdown();
+        var isOpen = typePanel.style.display === 'block';
+        if (isOpen) {
+          typePanel.style.display = 'none';
+          typeTrigger.classList.remove('open');
+        } else {
+          typePanel.style.display = 'block';
+          typeTrigger.classList.add('open');
+        }
+      });
+    }
+
+    if (valueTrigger && valuePanel) {
+      valueTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeTypeDropdown();
+        var isOpen = valuePanel.style.display === 'block';
+        if (isOpen) {
+          valuePanel.style.display = 'none';
+          valueTrigger.classList.remove('open');
+        } else {
+          valuePanel.style.display = 'block';
+          valueTrigger.classList.add('open');
+        }
+      });
+    }
+
+    document.addEventListener('click', function() {
+      closeAllDropdowns();
+    });
+
+    if (typePanel) {
+      typePanel.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+    }
+
+    if (valuePanel) {
+      valuePanel.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+    }
+
+    // 类型选项点击切换
+    typePanel.querySelectorAll('.g-option').forEach(function(opt) {
+      opt.addEventListener('click', function() {
+        typePanel.querySelectorAll('.g-option').forEach(function(o) {
+          o.classList.remove('active');
+        });
+        opt.classList.add('active');
+        document.getElementById('typeText').textContent = opt.textContent;
+        closeTypeDropdown();
+        renderValueDropdown();
+      });
+    });
+
+    // 默认选中"品牌"
+    var defaultOpt = typePanel.querySelector('.g-option[data-value="brand"]');
+    if (defaultOpt) defaultOpt.classList.add('active');
+  });
+
+  function showExportDialog() {
+    document.getElementById('messageContainer').style.display = 'none';
+    document.getElementById('exportContainer').style.display = 'block';
+    document.getElementById('pop-up').checked = true;
+    document.getElementById('exportValidTime').value = '';
+    document.getElementById('exportDes').value = '';
+  }
+
+  function closeExportDialog() {
+    document.getElementById('pop-up').checked = false;
+    document.getElementById('exportContainer').style.display = 'none';
+    document.getElementById('messageContainer').style.display = 'block';
+  }
+
+  function confirmExport() {
+    var validTime = document.getElementById('exportValidTime').value.trim();
+    var des = document.getElementById('exportDes').value.trim();
+
+    if (!validTime) {
+      alert('有効期限を入力してください。');
+      return;
+    }
+
+    closeExportDialog();
+    makeQuotationPDF(validTime, des);
+  }
+
+  function getQuotationHistory() {
+    var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+    if (!mem_info) {
+      alert("再ログインしてください。");
+      return;
+    }
+
+    var popup = document.getElementById('popuppage_history');
+    popup.innerHTML = '<div class="history-loading">获取中...</div>';
+    document.getElementById('pop-up_history').checked = true;
+
+    var paraData = {
+      action: 'getQuotation',
+      user_id: mem_info.user_id,
+      temp_id: mem_info.temp_id
+    };
+
+    fetch(lambdaUrl, {
+      method: "POST",
+      body: JSON.stringify(paraData)
+    })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        if (!data.isOnline) {
+          alert("再ログインしてください。");
+          gotologout();
+          return;
+        }
+        if (data.status_Code !== 200 || !data.body) {
+          popup.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+          return;
+        }
+
+        var list = data.body;
+        if (!list || !list.length) {
+          popup.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+          return;
+        }
+
+        var html = '<table class="history-table"><thead><tr><th>报价No</th><th>创建时间</th><th>有效期</th><th>顾客名称</th><th>备注</th><th>创建者</th><th>操作</th></tr></thead><tbody>';
+          list.forEach(function (item) {
+            var dateStr = '';
+            if (item.ins_datetime) {
+              var parts = item.ins_datetime.replace('Z', '').split('T');
+              var datePart = parts[0];
+              var timePart = parts[1] ? parts[1].split('.')[0] : '';
+              dateStr = datePart + ' ' + timePart;
+            }
+            var quotationNo = item.make_quotation_cd || '';
+            var validStr = item.valid_time || '';
+            var custName = item.cust_name || '';
+            var desStr = item.des || '';
+            var userName = item.ins_user_name || item.ins_user_id || '';
+            html += '<tr>' +
+              '<td>' + quotationNo + '</td>' +
+              '<td>' + dateStr + '</td>' +
+              '<td>' + validStr + '</td>' +
+              '<td>' + custName + '</td>' +
+              '<td>' + desStr + '</td>' +
+              '<td>' + userName + '</td>' +
+              '<td><span class="history-download" onclick="downloadHistoryFile(\'' + item.file_url + '\')">下载</span></td>' +
+              '</tr>';
+        });
+        html += '</tbody></table>';
+        popup.innerHTML = html;
+      })
+      .catch(function (err) {
+        console.error("getQuotation error:", err);
+        popup.innerHTML = '<div class="history-empty">获取失败</div>';
+      });
+  }
+
+  function downloadHistoryFile(fileUrl) {
+    if (!fileUrl) return;
+    window.open(fileUrl, '_blank');
+  }
+
+  function initDropdowns() {
+    try {
+      var custGroupList = JSON.parse(sessionStorage.getItem('cust_group_cd_list'));
+      var sel = document.getElementById('custGroupCd');
+      if (custGroupList && custGroupList.length) {
+        custGroupList.forEach(function (item) {
+          var opt = document.createElement('option');
+          opt.value = item.kbn;
+          opt.textContent = item.kbnname || item.kbn;
+          sel.appendChild(opt);
+        });
+      }
+    } catch (e) {
+      console.log("initDropdowns custGroupCd error:", e);
+    }
+
+    try {
+      var brandList = JSON.parse(sessionStorage.getItem('brand_list'));
+      var brandSel = document.getElementById('brandCd');
+      if (brandSel && brandList && brandList.length) {
+        brandList.forEach(function (item) {
+          if (!item.brand_name) return;
+          var opt = document.createElement('option');
+          opt.value = item.brand_cd;
+          opt.textContent = item.brand_name;
+          brandSel.appendChild(opt);
+        });
+      }
+    } catch (e) {
+      console.log("initDropdowns brandCd error:", e);
+    }
+  }
+
+  var _brandData = null;
+  var _currentLang = 'zh';
+  var _lastSearchParams = null;
+
+  function renderGranularitySelect(brands, lang) {
+    _brandData = brands;
+    _currentLang = lang || 'zh';
+    renderValueDropdown();
+  }
+
+  function renderValueDropdown() {
+    var container = document.getElementById('granularityContainer');
+    container.innerHTML = '';
+
+    var typeEl = document.querySelector('#typePanel .g-option.active');
+    var type = typeEl ? typeEl.dataset.value : 'brand';
+
+    var valueDropdown = document.getElementById('valueDropdown');
+    if (type === 'item') {
+      valueDropdown.style.minWidth = '300px';
+    } else {
+      valueDropdown.style.minWidth = '';
+    }
+
+    if (!_brandData || !_brandData.length) {
+      container.innerHTML = '<div style="padding: 20px;text-align: center;color: #999;">データがありません</div>';
+      return;
+    }
+
+    if (type === 'brand') {
+      renderBrandList(container);
+    } else {
+      renderItemTree(container);
+    }
+
+    updateSelectedInfo();
+  }
+
+  function renderBrandList(container) {
+    var allLabel = document.createElement('label');
+    allLabel.className = 'g-option';
+    allLabel.style.borderBottom = '2px solid #e0e0e0';
+    allLabel.style.marginBottom = '4px';
+    allLabel.style.paddingBottom = '10px';
+
+    var allCheckbox = document.createElement('input');
+    allCheckbox.type = 'checkbox';
+    allCheckbox.className = 'brand-checkbox';
+    allCheckbox.dataset.type = 'all';
+    allCheckbox.dataset.id = 'all';
+    allCheckbox.dataset.name = '全部品牌';
+
+    var allSpan = document.createElement('span');
+    allSpan.textContent = '全部品牌';
+    allSpan.style.fontWeight = '700';
+    allSpan.style.color = '#1a5bbf';
+
+    allCheckbox.addEventListener('change', function() {
+      var isChecked = allCheckbox.checked;
+      var otherCheckboxes = container.querySelectorAll('.brand-checkbox:not([data-type="all"])');
+      otherCheckboxes.forEach(function(cb) {
+        cb.checked = isChecked;
+        var parentLabel = cb.closest('.g-option');
+        if (parentLabel) {
+          if (isChecked) {
+            parentLabel.classList.add('active');
+          } else {
+            parentLabel.classList.remove('active');
+          }
+        }
+      });
+      if (isChecked) {
+        allLabel.classList.add('active');
+      } else {
+        allLabel.classList.remove('active');
+      }
+      updateSelectedInfo();
+    });
+
+    allLabel.appendChild(allCheckbox);
+    allLabel.appendChild(allSpan);
+    container.appendChild(allLabel);
+
+    _brandData.forEach(function (brand) {
+      var label = document.createElement('label');
+      label.className = 'g-option';
+
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'brand-checkbox';
+      checkbox.dataset.type = 'brand';
+      checkbox.dataset.id = brand.brand_cd;
+      checkbox.dataset.name = brand.brand_name;
+
+      var span = document.createElement('span');
+      span.textContent = brand.brand_name + ' (BrandCD: ' + brand.brand_cd + ')';
+
+      checkbox.addEventListener('change', function() {
+        if (checkbox.checked) {
+          label.classList.add('active');
+        } else {
+          label.classList.remove('active');
+        }
+        updateSelectedInfo();
+      });
+
+      label.appendChild(checkbox);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
+  }
+
+  function renderItemTree(container) {
+
+    _brandData.forEach(function (brand) {
+      var groupDiv = document.createElement('div');
+      groupDiv.className = 'brand-group';
+
+      var headerDiv = document.createElement('div');
+      headerDiv.className = 'brand-header';
+      headerDiv.dataset.brandCd = brand.brand_cd;
+
+      var toggleSpan = document.createElement('span');
+      toggleSpan.className = 'toggle-icon';
+      toggleSpan.textContent = brand.items && brand.items.length ? '▶' : '·';
+      headerDiv.appendChild(toggleSpan);
+
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'brand-checkbox';
+      checkbox.dataset.type = 'brand';
+      checkbox.dataset.id = brand.brand_cd;
+      checkbox.dataset.name = brand.brand_name;
+      checkbox.addEventListener('change', function() {
+        var itemsCheckboxes = groupDiv.querySelectorAll('.item-checkbox');
+        itemsCheckboxes.forEach(function (itemCb) {
+          itemCb.checked = checkbox.checked;
+        });
+        updateSelectedInfo();
+      });
+      headerDiv.appendChild(checkbox);
+
+      var label = document.createElement('span');
+      label.textContent = brand.brand_name + ' (BrandCD: ' + brand.brand_cd + ')';
+      headerDiv.appendChild(label);
+
+      headerDiv.addEventListener('click', function(e) {
+        if (e.target !== checkbox) {
+          var itemsDiv = groupDiv.querySelector('.brand-items');
+          if (itemsDiv) {
+            itemsDiv.classList.toggle('show');
+            toggleSpan.textContent = itemsDiv.classList.contains('show') ? '▼' : (brand.items && brand.items.length ? '▶' : '·');
+          }
+        }
+      });
+
+      groupDiv.appendChild(headerDiv);
+
+      if (brand.items && brand.items.length) {
+        var itemsDiv = document.createElement('div');
+        itemsDiv.className = 'brand-items';
+
+        brand.items.forEach(function (item) {
+          var itemLabel = document.createElement('label');
+          var itemCheckbox = document.createElement('input');
+          itemCheckbox.type = 'checkbox';
+          itemCheckbox.className = 'item-checkbox';
+          itemCheckbox.dataset.type = 'item';
+          itemCheckbox.dataset.id = item.item_cd;
+          itemCheckbox.dataset.name = getItemName(item, _currentLang);
+          itemCheckbox.dataset.brandCd = brand.brand_cd;
+          itemCheckbox.dataset.brandName = brand.brand_name;
+          itemCheckbox.addEventListener('change', function() {
+            var allItems = groupDiv.querySelectorAll('.item-checkbox');
+            var allChecked = true;
+            allItems.forEach(function (ic) {
+              if (!ic.checked) allChecked = false;
+            });
+            checkbox.checked = allChecked;
+            updateSelectedInfo();
+          });
+
+          var itemSpan = document.createElement('span');
+          itemSpan.textContent = getItemName(item, _currentLang) + ' (CD: ' + item.item_cd + ')';
+
+          itemLabel.appendChild(itemCheckbox);
+          itemLabel.appendChild(itemSpan);
+          itemsDiv.appendChild(itemLabel);
+        });
+
+        groupDiv.appendChild(itemsDiv);
+      }
+
+      container.appendChild(groupDiv);
+    });
+  }
+
+  function deselectAll() {
+    document.querySelectorAll('.g-option.active').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    document.querySelectorAll('.brand-checkbox, .item-checkbox').forEach(function(checkbox) {
+      checkbox.checked = false;
+    });
+    updateSelectedInfo();
+  }
+
+  function getBrandCheckboxes() {
+    var typeEl = document.querySelector('#typePanel .g-option.active');
+    var type = typeEl ? typeEl.dataset.value : 'brand';
+    if (type === 'brand') {
+      return document.querySelectorAll('#granularityContainer .brand-checkbox:checked');
+    }
+    return document.querySelectorAll('.brand-checkbox:checked');
+  }
+
+  function getItemCheckboxes() {
+    return document.querySelectorAll('.item-checkbox:checked');
+  }
+
+  function getSelectedGranularity() {
+    var selected = [];
+    var typeEl = document.querySelector('#typePanel .g-option.active');
+    var type = typeEl ? typeEl.dataset.value : 'brand';
+
+    if (type === 'brand') {
+      document.querySelectorAll('#granularityContainer .brand-checkbox:checked').forEach(function(checkbox) {
+        if (checkbox.dataset.type === 'all') return;
+        selected.push({
+          type: 'brand',
+          id: checkbox.dataset.id,
+          name: checkbox.dataset.name
+        });
+      });
+    } else {
+      document.querySelectorAll('.brand-checkbox:checked').forEach(function(checkbox) {
+        if (checkbox.dataset.type === 'all') return;
+        selected.push({
+          type: checkbox.dataset.type,
+          id: checkbox.dataset.id,
+          name: checkbox.dataset.name
+        });
+      });
+      document.querySelectorAll('.item-checkbox:checked').forEach(function(checkbox) {
+        selected.push({
+          type: checkbox.dataset.type,
+          id: checkbox.dataset.id,
+          name: checkbox.dataset.name,
+          brandName: checkbox.dataset.brandName || '',
+          brandCd: checkbox.dataset.brandCd || ''
+        });
+      });
+    }
+
+    return selected;
+  }
+
+  function updateSelectedInfo() {
+    var selected = getSelectedGranularity();
+    var infoDiv = document.getElementById('selectedInfo');
+    var valueText = document.getElementById('valueText');
+
+    if (selected.length === 0) {
+      valueText.textContent = '選択してください';
+      infoDiv.style.display = 'none';
+    } else {
+      var brandCount = selected.filter(function(s) { return s.type === 'brand'; }).length;
+      var itemCount = selected.filter(function(s) { return s.type === 'item'; }).length;
+      valueText.textContent = '選択中: ' + selected.length + '件';
+
+      infoDiv.style.display = 'block';
+      infoDiv.innerHTML = '選択中: <strong>' + selected.length + '</strong> 件（品牌: ' + brandCount + '件, 商品: ' + itemCount + '件）';
+    }
+  }
+
+
+  // 金额加千位逗号的工具函数
+  function formatNumber(num) {
+    if (num === null || num === undefined || num === '') return '';
+    return Number(num).toLocaleString('en-US');
+  }
+
+  function renderResult(rows, isBrand) {
+    const area = document.getElementById('resultArea');
+    const wrap = document.getElementById('resultTableWrap');
+    area.style.display = 'block';
+
+    document.getElementById('exportBtn').style.display = 'inline-flex';
+
+    // 无数据处理
+    if (!rows || !rows.length) {
+      wrap.innerHTML = '<div style="padding: 20px;text-align: center;color: #999;">該当するデータがありません</div>';
+      return;
+    }
+
+    const lang = getLang();
+
+    // 拼接表格 HTML（模板字符串语法）
+    let html = `
+    <table class="result-table">
+      <thead>
+        <tr>
+          ${isBrand ? '<th>品牌名</th><th>折扣率</th>' : '<th>品牌名</th><th>商品名</th><th>建議零售價</th><th>售價（折扣率）</th><th>稅區分</th><th>最低起訂量</th>'}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+    // 循环渲染行数据
+    rows.forEach(row => {
+      // 品牌名称 + 浅色品牌编码
+      const brandInfo = `
+      ${row.brand_name || ''}
+      <br>
+      <span style="color:#999;font-size:12px;">Cd.${row.brand_cd || ''}</span>
+    `;
+
+      if (isBrand) {
+        // 品牌模式
+        html += `
+        <tr>
+          <td>${brandInfo}</td>
+          <td>${row.discount_rate +"%"|| ''}</td>
+        </tr>
+      `;
+      } else {
+        // 商品模式 - 多语言商品名
+        let itemName = '';
+        if (lang === 'jp') itemName = row.item_name_jp || row.item_name || '';
+        else if (lang === 'zh') itemName = row.item_name || row.item_name_jp || '';
+        else if (lang === 'en') itemName = row.item_name_en || row.item_name || '';
+
+        // 商品名称 + 浅色商品编码
+        const itemInfo = `
+        ${itemName}
+        <br>
+        <span style="color:#999;font-size:12px;">Cd.${row.item_cd || ''}</span>
+      `;
+      const discount_rate=  row.discount_rate==null?'':"("+row.discount_rate+"%)";
+        html += `
+        <tr>
+          <td>${brandInfo}</td>
+          <td>${itemInfo}</td>
+          <td>¥${formatNumber(row.original_price)}</td>
+          <td>¥${formatNumber(row.selling_price)} ${discount_rate}</td>
+          <td>${row.tax_type_name || ''}</td>
+          <td>${formatNumber(row.order_min_lot)}</td>
+        </tr>
+      `;
+      }
+    });
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+  }
+
+  function clearAll() {
+    deselectAll();
+    document.getElementById('resultArea').style.display = 'none';
+    document.getElementById('exportBtn').style.display = 'none';
+    document.getElementById('custGroupCd').value = '';
+    document.getElementById('custCd').value = '';
+    document.getElementById('cust_key').value = '';
+    document.getElementById('cust_cd').innerHTML = '<option></option>';
+    enableCustGroupCd();
+    enableCustCd();
+  }
+
+  function onCustCdSelectChange() {
+    var custSelect = document.getElementById('cust_cd');
+    var custCdHidden = document.getElementById('custCd');
+    if (custSelect.value !== '') {
+      custCdHidden.value = custSelect.value;
+      document.getElementById('custGroupCd').value = '';
+      document.getElementById('custGroupCd').disabled = true;
+    } else {
+      custCdHidden.value = '';
+      document.getElementById('custGroupCd').disabled = false;
+    }
+  }
+
+  function onCustCdInput() {
+    var custCd = document.getElementById('custCd');
+    if (custCd.value.trim() !== '') {
+      document.getElementById('custGroupCd').value = '';
+      document.getElementById('custGroupCd').disabled = true;
+    } else {
+      document.getElementById('custGroupCd').disabled = false;
+    }
+  }
+
+  function onCustGroupCdChange() {
+    var custGroupCd = document.getElementById('custGroupCd');
+    if (custGroupCd.value !== '') {
+      document.getElementById('custCd').value = '';
+      document.getElementById('cust_key').value = '';
+      document.getElementById('cust_cd').innerHTML = '<option></option>';
+      document.getElementById('custCd').disabled = true;
+    } else {
+      document.getElementById('custCd').disabled = false;
+    }
+  }
+
+  function enableCustGroupCd() {
+    document.getElementById('custGroupCd').disabled = false;
+  }
+
+  function enableCustCd() {
+    document.getElementById('custCd').disabled = false;
+  }
+
+  initDropdowns();
+
+  if (document.getElementById('pageTitle')) {
+    document.getElementById('pageTitle').textContent = document.title;
+  }
+
+
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">getBrandAndItemSimpleAll();</script>
+<script type="text/javascript">setFooter();</script>
+<script type="text/javascript">getCustList();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/encoding-japanese/2.0.0/encoding.min.js"></script>
+
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品在庫一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00"><div id="pageTitle"></div> <div class="t-right f3">商品<a id="zaikoNum" class="fw-b f6"></a>件</div></div>
+      
+    
+      <div>
+        <div class="item-title">在庫日時</div>
+        <select id="key_zaiko_date" 
+          style="width: 120px;height: 36px;padding: 0 10px;" 
+          onchange="itemzaiko_search();">
+        </select>
+      </div>
+
+      <div>
+        <div class="item-title">在庫場所</div>
+        <select id="key_zaiko_basyo" 
+          style="width: 250px;height: 36px;padding: 0 10px;margin-right: 10px;" 
+          onchange="itemzaiko_search();">
+        </select>
+      </div>
+
+      <div class="margin-l5">
+        <!-- 商品Brand -->
+        <div class="item-title">商品Brand</div>
+        <input id="key_brand_name" type="text" 
+          onblur="itemzaiko_search();" onclick="this.select();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <div class="margin-l10">
+        <!-- 商品CD -->
+        <div class="item-title">商品CD</div>
+        <input id="key_item_cd" type="text" 
+          onblur="itemzaiko_search();" onclick="this.select();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <!-- 商品名 -->
+      <div class="margin-l10">
+        <div class="item-title">商品名_中国語</div>
+        <input id="key_item_name" type="text" 
+          onblur="itemzaiko_search();" onclick="this.select();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <div class="margin-l10">
+        <!-- 商品名（日本語） -->
+        <div class="item-title">商品名_日本語</div>
+        <input id="key_item_name_jp" type="text" 
+          onblur="itemzaiko_search();" onclick="this.select();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <!-- 在庫有のみを表示 -->
+      <div class="margin-l20">
+        <input type="checkbox" id="zaiko_item_only" name="zaiko_item_only" 
+          style="transform: scale(1.5); margin-right: 5px;" 
+          onchange="itemzaiko_search();" checked >
+        <label id="label_zaiko_item_only" for="zaiko_item_only">自社在庫有りを表示</label>
+
+        <!-- 预约在庫有のみを表示 -->
+        <div style="width: 100%; margin-top: 5px;"></div>
+        <input type="checkbox" id="yz_zaiko_item_only" name="yz_zaiko_item_only" 
+          style="transform: scale(1.5); margin-right: 5px;" 
+          onchange="itemzaiko_search();" >
+        <label id="label_yz_zaiko_item_only" for="yz_zaiko_item_only">予約在庫有りを表示</label>
+
+        <!-- 無効な商品も表示 -->
+        <div style="width: 100%; margin-top: 5px;"></div>
+        <input type="checkbox" id="valid_item_only" name="valid_item_only" 
+          style="transform: scale(1.5); margin-right: 5px;" 
+          onchange="itemzaiko_search();" >
+        <label id="label_valid_item_only" for="valid_item_only">無効な商品も表示</label>
+
+      </div>
+    
+        
+    <!-- 検索 -->
+    <div class="flexLayout col00 just-end margin-t10" style="gap: 10px; ">
+      <div class="actionbtn" onclick="itemzaiko_search();">検　索</div> 
+    
+    
+    <!-- 在庫調整入力　➡在庫詳細画面に移動した -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newitemzaiko_add();">在庫調整入力</div> 
+    </div><div style="width: 50px;"></div> -->
+
+    <!-- 棚卸CSV取込 -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="newitemzaiko_csv();">棚卸CSV取込</div> 
+    </div> -->
+
+      <div class="actionbtn" onclick="itemzaikoinfo_output();" 
+        style="background: #979797;">在庫CSV出力</div> 
+  </div>
+      </div>
+    </div>
+
+    <div class="lg-content">
+      <div class="page-layout">
+        <!-- 検索結果 -->
+        <div class="col00 lg-table">
+          <table id="itemzaikolist" class="f2 stickyTable col00"></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("itemzaiko_search","","");</script>
+<script type="text/javascript">itemzaiko_dt_list();</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

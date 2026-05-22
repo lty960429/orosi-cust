@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品在庫履歴参照</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+      <input type="radio" name="zaikolog_kbn" id="kbn_jisya_zaiko" checked>
+      <label class="tab_class" for="kbn_jisya_zaiko">自社在庫</label>
+      <input type="radio" name="zaikolog_kbn" id="kbn_yoyaku_zaiko">
+      <label class="tab_class" for="kbn_yoyaku_zaiko">予約在庫</label>
+      <div style="height:10px;"></div>
+
+      <!-- 商品CD -->
+      <div class="flex-row-start">
+        <div class="item-title">商品CD</div>
+        <input id="item_cd" type="text" class="mst_input_num" 
+          style="width: 200px;" onclick="this.select();"></input>
+      </div>
+      <div style="height: 5px;"></div>
+      <div class="item-title"></div>
+      <div id="item_name"></div>
+      
+      <!-- 日付入力 -->
+      <div class="flex-row-start">
+        <div class="item-title">注文日</div>
+        <input id="start_day" type="date"></input>
+        <div style="margin: 0 10px;">～</div>
+        <input id="end_day" type="date"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="itemzaikolog_search();">検　索</div> 
+    </div><div style="width: 100px;"></div>
+    
+    
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="itemzaikolog" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 25px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript">
+  document.getElementById("kbn_jisya_zaiko").checked = true;
+  if (getParam('zaiko_kbn') == "02") {
+    document.getElementById("kbn_yoyaku_zaiko").checked = true;
+  } else {
+    var zaikolog_kbn = JSON.parse(sessionStorage.getItem('zaikolog_kbn'));
+    if (zaikolog_kbn == "02") {
+      document.getElementById("kbn_yoyaku_zaiko").checked = true;
+    }
+  }
+  
+  if (getParam('item_cd') != null) {
+    document.getElementById("item_cd").value = getParam('item_cd');
+  } else {
+    var zaikolog_item_cd = JSON.parse(sessionStorage.getItem('zaikolog_item_cd'));
+    document.getElementById("item_cd").value = zaikolog_item_cd;
+  }
+  var zaikolog_start_day = JSON.parse(sessionStorage.getItem('zaikolog_start_day'));
+  if (zaikolog_start_day != null) {
+    document.getElementById("start_day").value = zaikolog_start_day;
+  }
+  var zaikolog_end_day = JSON.parse(sessionStorage.getItem('zaikolog_end_day'));
+  if (zaikolog_end_day != null) {
+    document.getElementById("end_day").value = zaikolog_end_day;
+  }
+
+  function getParam(name, url) {
+    if (!url) url = window.location.href;
+    name = name.replace(/[\[\]]/g, "\\$&");
+    var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+      results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+  };
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("itemzaikolog_search","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

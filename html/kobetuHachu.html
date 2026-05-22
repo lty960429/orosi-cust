@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>発注書納品先指定</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00">
+          <div id="pageTitle"></div> 
+         <div class="t-right f3">指定<a id="kobetuHachuNum" class="fw-b f6"></a>件</div>
+        </div>
+
+        <!-- 仕入先CD -->
+        <div class="inputArea" style="position: relative; width: 25%;">
+          <div class="item-title">仕入先CD</div>
+          <input id="key_siire_cd" type="text" class="searchInput" onclick="this.select()"></input>
+          <!-- 仕入先CD戻す -->
+          <a id="siirecdclear" class="actionbtn backBtn" style="background: #EC467E;"
+          onclick="click_kobetuhachu_siirecdclear();">←Reset
+         </a>
+        </div>
+
+           <!-- 仕入先名 -->
+           <div class="inputArea" style="position: relative; width: 25%;">
+            <div class="item-title">仕入先名</div>
+             <input id="key_siire_name" type="text" class="searchInput" onclick="this.select()"></input>
+           <!-- 仕入先名戻す -->
+           <a id="siirenameclear" class="actionbtn backBtn" style="background: #EC467E;"
+           onclick="click_kobetuhachu_siirenameclear();">←Reset</a>
+          </div>
+
+         <!-- 検索 -->
+         <div class="inputArea flexLayout" style="justify-content: end; width: 50%;">
+         <div class="actionbtn" onclick="getkobetuHachuList();">検　索</div> 
+         </div>
+
+    </div>
+  </div>
+        <div class="content lg-content mx-auto">
+          <div class="page-layout">
+            <!-- 検索結果 -->
+            <div class="col00 lg-table">
+              <div class="f2 stickyTable col00" id="kobetuHachuList"></div>
+      </div>
+      </div>
+    </div>
+      </div>
+
+  
+
+
+
+ 
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getkobetuHachuList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LOGIN画面</title>
+    <link rel="icon" type="image/png" href="../img/site_icon.png">
+    <link rel="stylesheet" href="../css/styles.css">
+  </head>
+  <style>
+    body{
+      background-image: url("../img/loginBG.jpg");
+      background-size: cover;
+      background-repeat: no-repeat;
+      height: 100vh;
+    }
+    .header{
+      background: none;
+      color: black;
+    }
+    .logintable{
+      width: 600px;
+      position: fixed;
+      top: 50%;
+      left: 50%; 
+      padding: 30px;
+      transform: translate(-50%, -50%); 
+      background: #ffffff;
+    }
+    </style>
+  <body>
+    <div id="div_header"></div>
+    <div style="height:10px;"></div>
+
+    
+    
+    <table class="logintable">
+      <tr>
+        <td colspan="2">
+          <!-- <h3>請輸入您的會員ID和登錄密碼。</h3>
+          <p>如果郵件未收到登錄密碼，可能是管理員還未確認完畢，請稍等。</p> -->
+        </td>
+      </tr>
+      <tr style="height: 40px;">
+        <td style="width: 100px; text-align: left;">
+          <label for="mem_id" name="mem_id">ユーザID<a style="color: red;">*</a></label>
+        </td>
+        <td>
+          <input id="mem_id" type="text" style="width: 400px; height: 30px; font-size: 20px;">
+        </td>
+      </tr>
+      <tr style="height: 10px;"></tr>
+      <tr style="height: 40px;">
+        <td style="width: 100px; text-align: left;">
+          <label for="pass_wd" name="pass_wd">パスワード<a style="color: red;">*</a></label>
+        </td>
+        <td>
+          <input id="pass_wd" type="password" style="width: 400px; height: 30px; font-size: 100%;">
+        </td>
+      </tr>
+      <tr style="height: 100px;">
+        <td colspan="2">
+          <!-- <button id="btn_regist_mem" class="actionbtn" style="margin: 0 auto;" onclick="loginMem();">ログイン</button> -->
+          <div style="display: flex; justify-content: center;align-items: center;flex-wrap: wrap;gap: 20px 20px;">
+            <div class="actionbtn" onclick="loginMem();">ログイン</div> 
+          </div><div style="width: 100px;"></div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2">
+          <div id="msg" style="color: red;"></div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up_progress">
+    <div class="overlay_progress">
+      <div class="window_progress">
+        <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;">loading...</div>
+      </div>
+    </div>
+      
+  </body>
+
+  <script type="text/javascript" src="../js/sitesdk.js"></script>
+  <script type="text/javascript">setHeader();</script>
+  <!--<script type="text/javascript">setFooter();</script>-->
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data分析</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        
+      <div id="overview_area" class="col00 flexLayout layout-wrap">
+        <div class="inputArea" style="position: relative; width: 30%;">
+            <div class="item-title">売上年月で絞込</div>
+            <div class="flexLayout">
+                <input id="data_month1" type="month" 
+                  class="searchInput" style="width: 120px;"
+                  onchange="getOverviewList(-1);">
+                <div style="margin: 0 10px;">～</div>
+                <input id="data_month2" type="month" 
+                  class="searchInput" style="width: 120px;"
+                  onchange="getOverviewList(-1);">
+            </div>
+            <div class="item-title">売上区分</div>
+            <div class="flexLayout">
+                <select id="uri_kbn"
+                  class="searchInput" style="width: 320px;"
+                  onchange="getOverviewList(1);"></select>
+            </div>
+        </div>
+        <div class="inputArea" style="position: relative; width: 70%;">
+            <div class="item-title">項目で検索</div>
+            <div id="ov_obj_list"
+              class="flexLayout f3 overViewCheckbox" 
+              style="flex-wrap: wrap;"></div>
+        </div>
+
+        <div id="search_overview" style="width: 100%;" 
+          class="flexLayout just-end margin-t30">
+            <div class="actionbtn" onclick="getOverviewList(1);">検　索</div> 
+        </div>
+    </div>
+
+    
+  </div>
+
+  <div class="content lg-content mx-auto">
+    <div class="page-layout">
+      <div class="flexLayout padding20" style="flex-wrap: nowrap; align-items: center; justify-content: flex-start;">
+
+        <div class="flexLayout gap20" style="flex: 0 0 auto; flex-wrap: nowrap; white-space: nowrap;">
+          <div onclick="order_overview_outputCsv();" id="ov_list_csv_btn"
+            class="bg-emerald radius10 t-center font-w btn" 
+            style="height: 35px; width: 120px; line-height: 35px;display: none;">CSV出力</div>
+            
+          <div onclick="dlRankingListOut();" id="ov_list_rnk_btn"
+            class="bg-emerald radius10 t-center font-w btn" 
+            style="height: 35px; width: 120px; line-height: 35px;">売上詳細</div>
+
+          <div onclick="goto_custDetail();" id="ov_list_cust_btn"
+            class="bg-emerald radius10 t-center font-w btn" 
+            style="height: 35px; width: 120px; line-height: 35px;">顧客詳細</div>
+
+          <div onclick="goto_itemDetail();" id="ov_list_item_btn"
+            class="bg-emerald radius10 t-center font-w btn" 
+            style="height: 35px; width: 120px; line-height: 35px;">商品詳細</div>
+        </div>
+
+        <div class="f5 fw-b" id="ov_list_title"
+          style="margin-left: 20px; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+
+      </div>
+
+    </div>
+
+      
+    </div>
+
+  
+
+  </div>
+
+  <div class="col00 lg-table" style="overflow-x: scroll;">
+    <table class="f2 overviewTable col00" id="overviewList"></table>
+</div>
+</div>
+
+  
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("overview","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>発送管理</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+
+  <div class="flex-row-start"
+    style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 20px 280px;">
+    <div>
+      <table style="width: 900px;">
+        <tr>
+          <td style="width: 10%;">
+            <div class="flex-row-start">
+              <div class="item-title">顧客CD</div>
+              <input id="cust_key_cd" type="number"
+                class="mst_input_num mst_input_size mst_input_wid_150"
+                style="width: 200px;" onclick="this.select();"></input>
+              <a id="custkeycdclear"
+                style="cursor: pointer;text-decoration: underline;color:blue;display: none;" onclick="konpoListClearCustCD();">←戻す
+              </a>
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">顧客名</div>
+              <input id="cust_key_name" type="text"
+                class="mst_input_num mst_input_size mst_input_wid_150"
+                style="width: 200px;" onclick="this.select();"></input>
+              <label><input id="show_rireki" type="checkbox"
+                onclick="change_show_rireki();"></input>発送履歴表示</label>
+              <a id="custkeynameclear"
+                style="cursor: pointer;text-decoration: underline;color:blue;display: none;" onclick="konpoListClearCustName();">←戻す
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">商品CD</div>
+                <input id="item_key_cd" type="number"
+                  class="mst_input_num mst_input_size mst_input_wid_150"
+                  style="width: 200px;" onclick="this.select();"></input>
+                <a id="itemkeycdclear"
+                  style="cursor: pointer;text-decoration: underline;color:blue;display: none;" onclick="konpoListClearItemCD();">←戻す
+                </a>
+
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">商品brand</div>
+              <input id="item_key_brand" type="text"
+                class="mst_input_num mst_input_size mst_input_wid_150"
+                style="width: 200px;" onclick="this.select();"></input>
+              <a id="itemkeybrandclear"
+                style="cursor: pointer;text-decoration: underline;color:blue;display: none;" onclick="konpoListClearBrand();">←戻す
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+                <div class="item-title">運送会社</div>
+                <select id="unso_cd"
+                  style="width: 205px;height: 25px;margin-left: 5px;">
+                  <option></option>
+                </select>
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">物流単号</div>
+              <input id="hasoinvoice_key_no" type="text"
+                class="mst_input_num mst_input_size mst_input_wid_150"
+                style="width: 200px;" onclick="this.select();"></input>
+              <a id="hasoinvoicekeynoclear"
+                style="cursor: pointer;text-decoration: underline;color:blue;display: none;" onclick="konpoListClearHasoInvoiceNo();">←戻す
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">注文番号</div>
+              <input id="order_key_no" type="text" class="mst_input_num mst_input_size mst_input_wid_150"
+                style="width: 200px;" onclick="this.select();"></input>
+              <a id="orderkeynoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+                onclick="konpoListClearOrderNo();">←戻す
+              </a>
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <!-- 注文日 -->
+            <div class="flex-row-start" id="haso_day_area" style="display: none;">
+              <div class="item-title">発送日</div>
+              <div class="flexLayout" style="margin-left: 5px;">
+                <input id="haso_day1" type="date"
+                  class="searchInput" style="width:100px;"></input>
+                <div style="margin: 0 5px;">～</div>
+                <input id="haso_day2" type="date"
+                class="searchInput" style="width:100px;"></input>
+                <a class="link" onclick="setHasoDay(-1);" style="margin-left: 10px;">前日</a>
+                <a class="link" onclick="setHasoDay(0);" style="margin-left: 10px;">本日</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">合併発送記号</div>
+              <input id="haso_joint_no_key" type="text" class="mst_input_num mst_input_size mst_input_wid_150"
+                     style="width: 200px;" onclick="this.select();"></input>
+              <a id="hasojointnokeyclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+                 onclick="konpoListClearHasoJointNo();">←戻す
+              </a>
+            </div>
+          </td>
+
+        <tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title">配送区分</div>
+              <select
+                      id="send_kbn_select"
+                      style="width: 205px;height: 25px;margin-left: 5px;"
+                      onchange="send_kbn_select_change();">
+                <option></option>
+              </select>
+            </div>
+          </td>
+        <td style="width: 50%;">
+          <div class="flex-row-start">
+            <div class="item-title">発送先住所</div>
+            <input id="send_address_id" type="text" class="mst_input_num mst_input_size mst_input_wid_150"
+                   style="width: 200px;"></input>
+          </div>
+        </td>
+        <td style="width: 50%;">
+        </td>
+
+        </tr>
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title"></div>
+              <input type="checkbox" id="konpo_list_haso_kano_only" name="konpo_list_haso_kano_only"
+                style="transform: scale(1.5); margin-right: 5px;" onchange="mod_konpo_list_haso_kano_only('konpo_list_haso_kano_only');">
+              <label id="label_konpo_list_haso_kano_only"
+                for="konpo_list_haso_kano_only">発送可能のみを表示</label>
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title"></div>
+              <input type="checkbox" id="konpo_list_jisya_zaiko_only"
+                name="konpo_list_jisya_zaiko_only"
+                style="transform: scale(1.5); margin-right: 5px;" onchange="mod_konpo_list_jisya_zaiko_only();">
+              <label id="label_konpo_list_jisya_zaiko_only"
+                for="konpo_list_jisya_zaiko_only">自社在庫のみを利用する注文を表示</label>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title"></div>
+              <input type="checkbox" id="konpo_list_bbhaso_kano_only" name="konpo_list_bbhaso_kano_only"
+                style="transform: scale(1.5); margin-right: 5px;" onchange="mod_konpo_list_bbhaso_kano_only();">
+              <label id="label_konpo_list_bbhaso_kano_only"
+                for="konpo_list_bbhaso_kano_only">部分発送可能のみを表示</label>
+            </div>
+          </td>
+          <td style="width: 50%;">
+            <div class="flex-row-start">
+              <div class="item-title"></div>
+              <input type="checkbox" id="konpo_list_kobetu_order_only" name="konpo_list_kobetu_order_only"
+                style="transform: scale(1.5); margin-right: 5px;" onchange="mod_konpo_list_kobetu_order_only();">
+              <label id="label_konpo_list_kobetu_order_only"
+                for="konpo_list_kobetu_order_only">直送注文のみを表示</label>
+            </div>
+          </td>
+        </tr>
+
+      </table>
+
+
+      <!-- 入荷予定日 -->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">入荷予定日</div>
+        <input id="nyuka_yotei_day1" type="date"></input>
+        <div id="nyuka_yotei_span" style="margin: 0 10px;">～</div>
+        <input id="nyuka_yotei_day2" type="date" style="margin-right: 10px;"></input>
+        <input type="checkbox" id="nyuka_yoteibi_none" name="nyuka_yoteibi_none"
+          style="transform: scale(1.5); margin-right: 5px;" onchange="mod_nyuka_yoteibi_none();">
+        <label id="label_nyuka_yoteibi_none" for="nyuka_yoteibi_none">指定しない</label>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+      <!-- 実績入力状態 -->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">入力状態</div>
+        <select id="input_status" style="width: 247px;height: 21px;">
+          <option></option>
+          <option>未入力</option>
+          <option>入力完了</option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+      <!-- 発注書番号 -->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">発注書番号</div>
+        <input id="hachu_no" type="text" style="width: 240px;" onclick="this.select();"></input>
+        <a id="hachunoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="clickHachuNoClear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+    </div>
+    <div style="width: 100px;"></div>
+
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <!-- 検索 -->
+      <div style="width: 100px">
+        <div class="actionbtn" onclick="getKonpoList(1);">検索</div>
+      </div>
+
+      <!-- CSV一覧出力 -->
+      <div id="konpoListOut">
+        <div  class="actionbtn">
+          <a onclick="gotoKonpoListOut();">一覧出力</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV出力 -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="konpo_list_outputCsv();">CSV出力</div>
+    </div>
+    <div style="width: 100px;"></div> -->
+
+    <!-- 一括入庫確定 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="nohinKakuteiIkatu" class="actionbtn" style="display: none;" onclick="nohinKakuteiIkatu();">一括確定</div>
+    </div>
+
+  </div>
+
+  <!-- 商品在庫 -->
+  <div id="itemzaikoinfo" class="flexLayout"
+    style="padding: 10px 0px 10px 280px; display: none;">
+    <a id="itemzaikoinfo_item_cd" style="display: none;"></a>
+    自社在庫：
+    <a id="item_jisya_zaiko_cnt"
+      style="font-weight:bold;" class="f5"></a>
+
+      <a id="btnReCalcJisyaZaikoCnt" class="link"
+      style="width:100px;margin-left:20px;display: none;"
+      onclick="reCalcZaikoCnt(1, 1);">一括配分</a>
+
+    <a style="margin: 0 20px;">｜</a>
+
+      予約在庫：
+    <a id="item_yoyaku_zaiko_cnt"
+      style="font-weight:bold;" class="f5"></a>
+
+    <a id="btnReCalcYoyakuZaikoCnt" class="link"
+      style="width:100px;margin-left:20px;display: none;"
+      onclick="reCalcZaikoCnt(2, 1);">一括配分</a>
+  </div>
+  <!-- <div class="flexLayout padding20 just-content col00">
+    <div class="f3">
+      <div id="itemzaikoinfo" style="display: none;"></div>
+    </div>
+  </div> -->
+
+  <!-- 検索結果 -->
+  <div id="nohinInputList" style="padding:0px 0px 10px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-center"
+        style="flex-wrap: wrap; line-height: 35px;padding:20px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_detail">
+  <div class="overlay_detail">
+    <div class="window_detail">
+      <label class="close" for="pop-up_detail">×</label>
+      <div id="popuppage_detail" class="flex-row-center"
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+      <p><br></p>
+
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  // 入荷予定日指定しないとする
+  // document.getElementById("nyuka_yoteibi_none").checked = true;
+  // document.getElementById("nyuka_yotei_day1").style.display="none";
+  // document.getElementById("nyuka_yotei_span").style.display="none";
+  // document.getElementById("nyuka_yotei_day2").style.display="none";
+
+  // 日付指定しない場合は入力状態を未入力にする
+  // document.getElementById('input_status').selectedIndex = 1;
+
+  // 注文日
+  // var today = new Date();
+  // today.setDate(today.getDate());
+  // var yyyy = today.getFullYear();
+  // var mm = ("0" + (today.getMonth() + 1)).slice(-2);
+  // var dd = ("0" + today.getDate()).slice(-2);
+  // document.getElementById("nyuka_yotei_day1").value = (yyyy-0) + '-' + mm + '-' + dd;
+  // document.getElementById("nyuka_yotei_day2").value = yyyy + '-' + mm + '-' + dd;
+
+
+  // 運送会社
+  var unso_list = JSON.parse(sessionStorage.getItem('unso_list'));
+  const id_unso_cd = document.getElementById('unso_cd');
+  unso_list.forEach(unso => {
+    const option = document.createElement('option');
+    option.textContent = unso.unso_name;
+    id_unso_cd.appendChild(option);
+  });
+
+
+  var send_kbn_list = JSON.parse(sessionStorage.getItem('send_kbn_list'));
+  const send_kbn_select = document.getElementById('send_kbn_select');
+  console.log("send_kbn_list:", send_kbn_list);
+  var html= "";
+  send_kbn_list.forEach(ele => {
+    const option = document.createElement('option');
+    option.value = ele.kbn;
+    option.textContent = ele.kbnname;
+    send_kbn_select.appendChild(option);
+  });
+
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getKonpoList", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/encoding-japanese/2.0.0/encoding.min.js"></script>//用于字符检测
+
+</html>

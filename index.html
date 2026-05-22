@@ -1,13 +1,359 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TOP画面</title>
+  <link rel="icon" type="image/png" href="./img/site_icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+   <!-- <div style="display: flex; justify-content: flex-end;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+    <div class="refleshbtn">最新状況を表示</div>
+  </div> -->
+
+  <div style="padding:120px 30px 50px 290px;" class="mainContent">
+    <!--  <div style="display: flex; justify-content: flex-start;align-items: flex-start;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_011" class="menubtn" onclick="goto_keijiban();">
+        <div id="keijiban_cnt" class="btnTagRed" style="display: none;"></div>
+        通知一覧
+      </div>
+    </div>-->
+
+
+    <div class="menuArea">
+      <div id="line-height-0" class="menuHeader eigyouMenu allMenu shireMenu shireMngMenu">注文管理</div>
+      <div id="btn_221"
+        class="menubtn eigyouMenu allMenu shireMenu shireMngMenu"
+        onclick="goto_order_list();" >
+        <i class="bx bx-signal-5 " ></i>
+        <div>注文一覧</div>
+      </div>
+
+      <div id="btn_231"
+        class="menubtn eigyouMenu allMenu shireMenu shireMngMenu"
+        onclick="goto_Inventory_confirming();">
+        <i class="bx bxs-package"></i>
+        <div id="zaiko_list_cnt" class="btnTagRed" style="display: none; right: 50px;"></div>
+        <div id="zaiko_list_cnt_with_siire" class="btnTagRed" style="display: none;"></div>
+        <div>在庫確認</div>
+      </div>
+
+      <!-- <div id="btn_241"
+        class="menubtn eigyouMenu allMenu"
+        onclick="goto_Order_confirming();">
+        <i class="bx bx-check-double"></i>
+        <div>注文内容訂正</div>
+      </div> -->
+
+      <div id="btn_241"
+        class="menubtn eigyouMenu allMenu shireMenu shireMngMenu"
+        onclick="goto_order_cmt_list();">
+        <i class="bx bx-check-double"></i>
+        <div>注文確認</div>
+      </div>
+
+      <div id="btn_251"
+        class="menubtn eigyouMenu allMenu"
+        onclick="goto_seikyusyo_hako();">
+        <i class="bx bx-note"></i>
+        <div id="seikyusho_hakkou_list_cnt" class="btnTagRed" style="display: none;"></div>
+        <div>請求書発行</div>
+      </div>
+    </div>
+
+
+
+    <div class="menuArea">
+      <div id="line-height-2"
+        class="menuHeader keiriMenu eigyouMenu shireMngMenu allMenu">支払管理</div>
+
+      <div id="btn_311"
+        class="menubtn keiriMenu allMenu"
+        onclick="goto_Nyukin_confirming();">
+        <i class="bx bx-yen"></i>
+        <div id="nyuukin_list_cnt" class="btnTagRed" style="display: none; right: 50px;"></div>
+        <div id="nyuukin_list_cnt_with_img" class="btnTagRed" style="display: none;"></div>
+        <div>入金確認</div>
+      </div>
+
+      <div id="btn_331" class="menubtn keiriMenu allMenu"
+        onclick="goto_Uri_Seikyusyo_Print();">
+        <i class="bx bx-sort-up"></i>
+        <div>売上請求書管理</div>
+      </div>
+
+      <!-- <div id="btn_341" class="menubtn eigyouMenu allMenu"
+        onclick="goto_Nyukin_Status_List();">
+        <i class="bx bxs-color"></i>
+        <div>入金状況別金額一覧</div>
+      </div> -->
+
+      <div id="btn_351" class="menubtn eigyouMenu keiriMenu allMenu"
+        onclick="goto_Uri_Henkin_List();">
+        <i class="bx bx-arrow-back"></i>
+        <div>売上請求書返金処理</div>
+      </div>
+
+      <div id="btn_361" class="menubtn keiriMenu shireMngMenu allMenu"
+        onclick="goto_Siire_Seikyusyo_List();">
+        <i class="bx bx-list-ol"></i>
+        <div id="siire_seikyusyo_list_cnt" class="btnTagRed" style="display: none;"></div>
+        <div>仕入請求書一覧</div>
+      </div>
+
+      <div id="btn_362" class="menubtn keiriMenu shireMngMenu allMenu"
+        onclick="goto_Cost_Siharai_List();">
+        <i class="bx bx-list-ol"></i>
+        <div id="cost_siharai_list_cnt" class="btnTagRed" style="display: none;"></div>
+        <div>経費一覧</div>
+      </div>
+
+    </div>
+
+
+
+
+    <div class="menuArea">
+      <div id="line-height-3" class="menuHeader allMenu shireMenu shireMngMenu">発注管理</div>
+      <div id="btn_411" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_kobetu_hachu();">
+        <i class="bx bx-folder-plus"></i>
+         <!--<div class="btnTagPink"></div>-->
+         <div id="kobetu_hachu_kano_cnt" class="btnTagRed" style="display: none;"></div>
+      <div>発注一覧　納品先登録</div>
+      </div>
+      <div id="btn_421" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_Haccnt_confirming();">
+        <i class="bx bx-message-check"></i>
+       <!--<div class="btnTagPink"></div>-->
+        <div id="hachu_cnt" class="btnTagRed" style="display: none;"></div>
+      <div>発注一覧　数量確認</div>
+      </div>
+      <div id="btn_431" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_Hacsyo_Hako();">
+        <i class="bx bx-mail-send"></i>
+       <!--<div class="btnTagPink"></div>-->
+        <div id="hachusyo_list_cnt" class="btnTagRed" style="display: none;"></div>
+      <div>発注書発行</div>
+      </div>
+      <div id="btn_441" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_Hachu_List();">
+         <!--<div class="btnTagPink"></div>-->
+        <i class="bx bxs-check-circle"></i>
+        <div id="hachu_list_cnt" class="btnTagRed" style="display: none;"></div>
+      <div>発注完了一覧</div>
+      </div>
+      <!-- <div class="menubtn" onclick="goto_sendSenkoUnchin();">部分発送による運賃入力</div> -->
+    </div>
+
+
+
+
+    <div class="menuArea">
+      <div id="line-height-4"
+        class="menuHeader allMenu shireMenu shireMngMenu butsuryuMenu shireMenu shireMngMenu eigyouMenu">発送管理</div>
+
+      <div id="btn_511"
+        class="menubtn allMenu shireMenu shireMngMenu"
+        onclick="goto_Nohin_Machi_List();">
+        <i class="bx bxs-calendar"></i>
+        <div id="nohin_minyuryoku_list_cnt"
+          class="btnTagRed" style="display: none;"></div>
+        <div>納品日入力</div>
+      </div>
+
+      <div id="btn_521"
+        class="menubtn allMenu butsuryuMenu shireMenu shireMngMenu"
+        onclick="goto_Nohin_Input_List();">
+        <i class="bx bx-box"></i>
+        <div id="nohin_nyuko_minou_list_cnt"
+          class="btnTagRed" style="display: none; right: 50px;"></div>
+        <div id="nohin_nyuko_honjitsu_list_cnt"
+          class="btnTagRed" style="display: none;"></div>
+        <div> 納品入庫管理</div>
+      </div>
+
+      <div id="btn_541"
+        class="menubtn eigyouMenu allMenu shireMenu shireMngMenu "
+        onclick="goto_Hachu_Mod_List();">
+        <i class="bx bxs-truck"></i>
+        <div> 発送数量一覧</div>
+      </div>
+
+      <div id="btn_531"
+        class="menubtn eigyouMenu allMenu butsuryuMenu shireMenu shireMngMenu"
+        onclick="goto_Konpo_List();">
+        <i class="bx bxs-send"></i>
+        <div id="haso_mi_list_cnt"
+          class="btnTagRed" style="display: none; right: 50px;"></div>
+        <div id="nohin_haso_mi_list_cnt" class="btnTagRed" style="display: none;"></div>
+        <div>発送管理</div>
+      </div>
+    </div>
+
+
+
+    <div class="menuArea">
+      <div id="line-height-5" class="menuHeader eigyouMenu allMenu">顧客管理</div>
+      <div id="btn_131" class="menubtn allMenu eigyouMenu" onclick="goto_mst_cust();">
+        <i class="bx bxs-user-plus"></i>
+        <div>顧客Master登録</div>
+      </div>
+      <div id="btn_131" class="menubtn allMenu eigyouMenu" onclick="goto_mst_cust_tanto();">
+        <i class="bx bxs-user-plus"></i>
+        <div>顧客/営業担当登録</div>
+      </div>
+      <div id="btn_132" class="menubtn allMenu eigyouMenu " onclick="goto_quotation();">
+        <i class="bx bxs-user-plus"></i>
+        <div>Quotation出力</div>
+      </div>
+    </div>
+
+
+
+    <div class="menuArea">
+      <div id="line-height-6" class="menuHeader shireMenu shireMngMenu allMenu">仕入先管理</div>
+
+      <div id="btn_121" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_mst_siire();">
+        <i class="bx bxs-user-badge"></i>
+        <!--<div class="btnTagPink" style="left:30px"></div>-->
+        <div>仕入先Master登録</div>
+      </div>
+      <div id="btn_134" class="menubtn allMenu eigyouMenu shireMenu shireMngMenu" onclick="goto_mst_brand();">
+        <i class="bx bxs-purchase-tag-alt"></i>
+        <div> BrandMaster登録</div>
+      </div>
+      <div id="btn_122" class="menubtn allMenu shireMenu shireMngMenu" onclick="goto_mst_siharai();">
+        <i class="bx bxs-user-badge"></i>
+        <!--<div class="btnTagPink" style="left:30px"></div>-->
+        <div>経費支払先登録</div>
+      </div>
+    </div>
+
+
+
+    <div class="menuArea">
+      <div id="line-height-11" class="menuHeader allMenu shireMenu shireMngMenu eigyouMenu keiriMenu">商品管理</div>
+      <div id="btn_111" class="menubtn allMenu eigyouMenu shireMenu shireMngMenu" onclick="goto_mst_item(-1);">
+        <i class="bx bxl-dropbox"></i>
+        <div>商品Master登録</div>
+      </div>
+      <div id="btn_141" class="menubtn allMenu keiriMenu eigyouMenu shireMenu shireMngMenu" onclick="goto_item_zaiko();">
+        <i class="bx bxs-package"></i>
+        <div> 商品在庫一覧</div>
+      </div>
+      <div id="btn_151" class="menubtn allMenu eigyouMenu shireMenu shireMngMenu" onclick="goto_item_zaiko_log();">
+        <i class="bx bx-history"></i>
+        <div> 商品在庫履歴</div>
+      </div>
+      <div id="btn_142" class="menubtn allMenu keiriMenu eigyouMenu shireMenu shireMngMenu" onclick="goto_item_tana();">
+        <i class="bx bxs-package"></i>
+        <div> 自社在庫棚卸</div>
+      </div>
+    </div>
+
+
+    <div class="menuArea">
+      <div id="line-height-11" class="menuHeader eigyouMenu allMenu">委託販売管理</div>
+      <div id="btn_143" class="menubtn eigyouMenu allMenu" onclick="goto_itaku_mng();">
+        <i class="bx bxs-package"></i>
+        <div> 委託販売一覧</div>
+      </div>
+    </div>
+
+
+    <div class="menuArea">
+      <div id="line-height-12" class="menuHeader allMenu eigyouMenu">Design</div>
+      <div id="btn_114" class="menubtn allMenu eigyouMenu" onclick="goto_mst_toppage();">
+        <i class="bx bx-home-alt-2"></i>
+        <!--<div class="btnTagYellow"></div>-->
+      <div>TOPPage登録</div>
+      </div>
+      <div id="btn_124" class="menubtn allMenu eigyouMenu" onclick="goto_mst_event();">
+        <i class="bx bx-party"></i>
+        <!--<div class="btnTagYellow"></div>-->
+      <div>EventMaster登録</div>
+      </div>
+    </div>
+
+    <div class="menuArea">
+      <div id="line-height-13" class="menuHeader keiriMenu eigyouMenu shireMngMenu allMenu shireMenu">資料管理</div>
+      <div id="btn_115" class="menubtn  keiriMenu eigyouMenu shireMngMenu allMenu shireMenu" onclick="goto_user_file_manager();">
+        <i class="bx bx-home-alt-2"></i>
+        <!--<div class="btnTagYellow"></div>-->
+        <div>資料一覧</div>
+    </div>
+
+
+   <!-- <div id="line-height-14" style="height:40px;display: none;"></div>-->
+
+    <!--<div style="display: flex; justify-content: flex-start;align-items: flex-start;flex-wrap: wrap;gap: 20px 20px;">
+       <div id="btn_115" class="menubtn_mst" onclick="goto_mst_category();">CategoryMaster登録</div>
+      <div id="btn_125" class="menubtn_mst" onclick="goto_mst_tag();">TagMaster登録</div>
+    </div> -->
+
+     <!--<div id="line-height-15" style="height:40px;display: none;"></div> -->
+
+      <!--<div style="display: flex; justify-content: flex-start;align-items: flex-start;flex-wrap: wrap;gap: 20px 20px;">
+     <div id="btn_116" class="menubtn_mst" onclick="goto_mst_item_kakeritu();">商品掛け率Master登録</div>
+       <div id="btn_126" class="menubtn_mst" onclick="goto_mst_brand_kakeritu();">Brand掛け率登録</div>
+    </div>-->
+
+    <div style="height:100px;"></div>
+
+    <!-- <div id="colorHanrei"
+      style="position: relative; display: flex; justify-content: flex-start;align-items: flex-start;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="btnTagYellow" style="margin-left: 10px;"></div>営業補助（アルバイト）
+      <div class="btnTagPink" style="margin-left: 10px;"></div>経理
+      <div class="btnTagSiire" style="margin-left: 10px;"></div>仕入担当
+      <div class="btnTagOrange" style="margin-left: 10px;"></div>物流担当
+    </div> -->
+
+   <!-- <div id="colorHanrei" style="display: none;">
+      <div style="display: flex;">
+        <div class="btnTagHanrei" style="background-color: #FF9065"></div>
+        <a style="line-height: 30px;margin-left: 5px;">営業補助</a>
+      </div>
+      <div style="display: flex;">
+        <div class="btnTagHanrei" style="background-color: lightgreen;"></div>
+        <a style="line-height: 30px;margin-left: 5px;">経理</a>
+      </div>
+      <div style="display: flex;">
+        <div class="btnTagHanrei" style="background-color: pink;"></div>
+        <a style="line-height: 30px;margin-left: 5px;">仕入担当</a>
+      </div>
+      <div style="display: flex;">
+        <div class="btnTagHanrei" style="background-color: orange;"></div>
+        <a style="line-height: 30px;margin-left: 5px;">物流担当</a>
+      </div>
+    </div>-->
+  </div>
+
+
+
+  <footer>
+    <div id="div_footer"></div>
+  </footer>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id="pop-up-window">
+<!--      <div class="close"  style="cursor: pointer; z-index: 1000;">×</div>-->
+      <label class="close" for="pop-up" onclick="markUnreadMsgAsRead()">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px; padding: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- <a href="#" class="gotop">TOPへ</a> -->
+</body>
+
+
+<script type="text/javascript" src="./js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getParaInfo","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
 </html>

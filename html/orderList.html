@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注文一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <input id="mode_kbn" type="text" style="display: none;" value=""></input>
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00"><div id="pageTitle"></div> 
+      </div>
+      <div id="search_area_1" class="col00 flexLayout layout-wrap">
+        <!-- 注文日 -->
+        <div class="inputArea" style="position: relative; width: 40%;">
+          <div class="item-title" id="order_day_title">注文日</div>
+          <div class="flexLayout">
+            <input id="order_day1" type="date" 
+              class="searchInput" style="width:  calc(45% - 30px);"></input>
+            <div style="margin: 0 10px;">～</div>
+            <input id="order_day2" type="date" 
+            class="searchInput" style="width: calc(45% - 30px);"></input>
+          </div>
+        </div>
+
+           <!-- 注文状態 -->
+           <div class="inputArea" style="position: relative;">
+            <div class="item-title">注文状態</div>
+            <select id="order_status" class="searchSelect">
+              <option></option>
+            </select>
+          </div>
+
+          <!-- 注文番号 -->
+          <div class="inputArea" style="position: relative;">
+            <div class="item-title">注文番号</div>
+            <input id="order_key_no" type="text" class="searchInput" onclick="this.select();"></input>
+            <a id="orderkeynoclear" class="actionbtn backBtn" style="background: #EC467E;"
+              onclick="orderListClearOrderNo();">←Reset
+            </a>
+          </div>
+
+          <!-- 請求書番号 -->
+          <div class="inputArea" style="position: relative;">
+            <div class="item-title">請求書番号</div>
+            <input id="seikyu_key_no" type="text" class="searchInput" onclick="this.select();"></input>
+            <a id="seikyukeynoclear" class="actionbtn backBtn" style="background: #EC467E;"
+              onclick="orderListClearSeikyuNo();">←Reset
+            </a>
+          </div>
+
+           <div class="inputArea margin-t10" style="position: relative;">
+            <div class="item-title">商品Brand</div>
+            <input id="item_key_brand" type="text" onblur="getItemList();" class="searchInput" onclick="this.select();"></input>
+            <a id="itemkeybrandclear" class="actionbtn backBtn" style="background: #EC467E;"
+              onclick="OrderListClearBrand();">←Reset
+            </a>
+          </div>
+
+           <!-- 顧客CD -->
+           <div class="inputArea margin-t10" style="position: relative;">
+            <div class="item-title">顧客CD</div>
+        <input id="cust_key_cd" type="text" class="searchInput" onclick="this.select();"></input>
+        <a id="custkeycdclear" class="actionbtn backBtn" style="background: #EC467E;"
+          onclick="OrderListClearCustCD();">←Reset
+        </a>
+          </div>
+
+            <!-- 顧客名検索 -->
+            <div class="inputArea margin-t10" style="position: relative;">
+              <div class="item-title">顧客名検索</div>
+              <div class="flexLayout">
+                <input id="cust_key" type="text" 
+                  onblur="getCustList();" class="searchInput" style="width: 80px;" 
+                  onclick="this.select();" ></input>
+                <select id="cust_cd" class="searchSelect margin-l10 margin-r10" 
+                  style="width: calc(100% - 90px);">
+                  <option></option>
+                </select></div>
+            </div>
+
+          <!-- 商品CD -->
+          <div class="inputArea margin-t10" style="position: relative;">
+            <div class="item-title">商品CD</div>
+            <input id="item_key_cd" type="number" 
+              class="mst_input_num mst_input_size mst_input_wid_150 searchInput"  
+              onclick="this.select();"></input>
+            <a id="itemkeycdclear" class="actionbtn backBtn" style="background: #EC467E;"
+              onclick="OrderListClearItemCD();">←Reset
+            </a>
+          </div>
+
+
+          <!-- 商品名検索 -->
+          <div class="inputArea margin-t10" style="position: relative;">
+            <div class="item-title">商品名検索</div>
+            <div class="flexLayout">
+              <input id="item_key" type="text" onblur="getItemList();" 
+                class="searchInput" style="width: 80px;" onclick="this.select();" ></input>
+              <select id="item_cd" class="searchSelect margin-l10 margin-r10" style="width: calc(100% - 90px);">
+                <option></option>
+              </select></div>
+          </div>
+
+
+          <!-- 完了注文を表示しない -->
+          <div class="inputArea flexLayout align-center margin-t30 gap20" style="position: relative;width: 100%;">
+              <div>
+              <input type="checkbox" id="order_kanryo_show_none" name="order_kanryo_show_none" 
+                style="transform: scale(1.5); margin-right: 5px;" onchange="orderList_search();" checked>
+              <label id="label_order_kanryo_show_none" for="order_kanryo_show_none">完了注文を表示しない</label>
+              </div>
+
+              <div>
+              <input type="checkbox" id="nyukin_sumi_miso_only" 
+                style="transform: scale(1.5); margin-right: 5px;" onchange="orderList_search();">
+              <label id="label_nyukin_sumi_miso_only" for="nyukin_sumi_miso_only">入金済＆未発送のみを表示</label>
+              </div>
+          </div>
+
+   
+
+    <div id="search_area_2" style="width: 100%;" class="flexLayout just-end margin-t30">
+      <div class="actionbtn" onclick="orderList_search();">検　索</div> 
+      <div id="btn_dl_brand_ranking" 
+        class="actionbtn" style="margin-left: 10px;" 
+        onclick="dlRankingListOut();">Ranking出力
+      </div> 
+    </div>
+
+    
+  </div>
+  </div>
+
+  <div class="content lg-content mx-auto">
+    <div class="page-layout">
+      <div class="flexLayout padding20 just-end">
+        <!-- CSV出力 -->
+        <div onclick="order_list_outputCsv();"
+          class="bg-emerald radius10 t-center font-w btn" 
+          style="height: 35px; width: 120px; line-height: 35px;">CSV出力</div>
+
+        <!-- 削　除-->
+        <div onclick="orderList_del();" id="search_area_3"
+          class="bg-gray radius10 t-center font-w btn margin-l10" 
+          style="height: 35px; width: 60px; line-height: 35px;">削除</div>
+
+      </div>
+
+      <!-- 検索結果 -->
+      <div class="col00 lg-table">
+        <div class="f2 stickyTable col00" id="orderlist"></div>
+      </div>
+    </div>
+  </div>
+  
+  </div>
+  </div>
+
+
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id ="pop-up-window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  let mode_kbn= getParam('mode_kbn');
+  let order_no= getParam('order_no');
+  console.log("order_no:", order_no);
+  if(mode_kbn != 'null' && mode_kbn != null) {
+      document.getElementById("mode_kbn").value = mode_kbn;
+      document.getElementById("order_key_no").value = order_no;
+      document.getElementById("order_kanryo_show_none").checked = false;
+      document.getElementById("search_area_1").style.display = "none";
+      document.getElementById("search_area_2").style.display = "none";
+      document.getElementById("search_area_3").style.display = "none";
+  }
+  
+  function getParam(name, url) {
+      if (!url) url = window.location.href;
+      name = name.replace(/[\[\]]/g, "\\$&");
+      var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+          results = regex.exec(url);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, " "));
+  };
+
+  
+  var info = localStorage.getItem('mem_info');
+  if(info) {
+    sessionStorage.setItem('mem_info', info);
+    localStorage.removeItem('mem_info');
+  }
+
+  // 注文区分
+  var order_status = localStorage.getItem('order_status_list');
+  if(order_status) {
+    sessionStorage.setItem('order_status_list', order_status);
+    localStorage.removeItem('order_status_list');
+  }
+
+  var order_status_list = JSON.parse(sessionStorage.getItem('order_status_list'));
+  const id_order_status = document.getElementById('order_status');
+  order_status_list.forEach(kbn => {
+    const option = document.createElement('option');
+    option.textContent = kbn.kbnname;
+    id_order_status.appendChild(option);    
+  });
+
+  console.log("mode_kbn, order_no:", mode_kbn, order_no);
+
+</script>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getOrderList","","");</script>
+<script type="text/javascript">getCustList();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/encoding-japanese/2.0.0/encoding.min.js"></script>//用于字符检测
+<script type="text/javascript">
+
+
+if(document.getElementById("mode_kbn").value!="view") {
+    setHeader();
+    setFooter();
+  } 
+</script>
+
+</html>

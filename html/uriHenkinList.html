@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>売上請求書返金処理</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+
+<!--  01: 通常返金
+      是把未发货的金额，达到客户银行，退回到客户账号里。
+      02: 前受金記帳
+      是把未发货的金额，记到客户在我们系统的账户余额里，并且下次生成请求书的时候，自动消化。-->
+      <div class="flex-row-start">
+        <div class="item-title">返金区分</div>
+        <select id="henkin_kbn_selector" 
+          style="width:203px;height:25px;margin-left: 5px;"
+          onchange="getUriHenkinList();">
+          <option value="">すべて</option>
+          <option value="01">通常返金</option>
+          <option value="02">前受金記帳</option>
+        </select>
+        <select id="henkin_status_selector" 
+          style="width:90px;height:25px;margin-left: 5px;display: none;"
+          onchange="getUriHenkinList();">
+          <option value="">すべて</option>
+          <option value="0">未実施</option>
+          <option value="1">実施済み</option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 顧客CD -->
+      <div class="flex-row-start">
+        <div class="item-title">顧客CD</div>
+        <input id="cust_key_cd" type="text"
+          class="mst_input_num mst_input_size mst_input_wid_200" style="width: 200px;"
+          onclick="this.select();"></input>
+        <a id="custkeycdclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="uriHenkinListClearCustCD();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 顧客名称 -->
+      <div class="flex-row-start" >
+        <div class="item-title">顧客名検索</div>
+        <div class="flexLayout">
+          <input id="cust_key" type="text" onblur="getCustList();"
+                 class="searchInput mst_input_size" style="width: 80px;"
+                 onclick="this.select();" ></input>
+          <select id="cust_cd" class="searchSelect margin-l10 margin-r10"
+                  style="width: 110px;">
+            <option></option>
+          </select></div>
+      </div>
+      <div style="height: 5px;"></div>
+        <!--日期-->
+        <div class="inputArea" style="position: relative; width: 88%;">
+            <div class="flexLayout">
+                <div class="item-title" id="order_day_title">変動日時</div>
+                <input id="date_1" type="date"
+                       class="searchInput" style="width:  calc(45% - 30px);"></input>
+                <div style="margin: 0 10px;">～</div>
+                <input id="date_2" type="date"
+                       class="searchInput" style="width: calc(45% - 30px);"></input>
+            </div>
+        </div>
+        <div style="height: 5px;"></div>
+      <!-- 注文番号 -->
+      <div class="flex-row-start">
+        <div class="item-title">注文番号</div>
+        <input id="order_key_no" type="text"
+          class="mst_input_num mst_input_size mst_input_wid_200" style="width: 200px;" 
+          onclick="this.select();"></input>
+        <a id="orderkeynoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="uriHenkinListClearOrderNo();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+      
+      <!-- 請求書番号 -->
+      <div class="flex-row-start">
+        <div class="item-title">請求書番号</div>
+        <input id="seikyusyo_key_no" type="text" 
+          class="mst_input_num mst_input_size mst_input_wid_200" style="width: 200px;" 
+          onclick="this.select();"></input>
+        <a id="seikyusyokeynoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="uriHenkinListClearSeikyusyo();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" style="width: 70px;" onclick="getUriHenkinList();">検　索</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_csv_siire_seikyusyo" class="actionbtn" style="width: 70px; height:40px; "
+        onclick="uri_henkin_list_outputCsv();">CSV出力</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+    
+    <!-- 返金通知書Preview -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_HenkinTuchi_preview" class="actionbtn" style="height:30px; width:200px;display: none;" 
+        onclick="clickHenkinHako('9', 0);">返金通知書Preview</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+    <!-- 返金通知書発行 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_HenkinTuchi_hako" class="actionbtn" style="height:30px; width:200px;display: none;" 
+        onclick="clickHenkinHako('1', 0);">返金通知書発行</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+
+    <!-- 前受金記帳 -->
+    <!-- <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_MaeukeKin_Kityo" class="actionbtn" style="height:30px; width:200px;display: none;" 
+        onclick="clickMaeukekinKityo();">前受金記帳</div> 
+    </div>
+    <div style="width: 50px;"></div> -->
+
+  </div>
+
+
+  <!-- 検索結果 -->
+  <div id="uriHenkinList" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_detail">
+  <div class="overlay_detail">
+    <div class="window_detail">
+      <label class="close" for="pop-up_detail">×</label>
+      <div id="popuppage_detail" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+      <p><br></p>
+      
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  // 入荷予定日指定しないとする
+  // document.getElementById("nyuka_yoteibi_none").checked = true;
+  // document.getElementById("nyuka_yotei_day1").style.display="none"; 
+  // document.getElementById("nyuka_yotei_span").style.display="none"; 
+  // document.getElementById("nyuka_yotei_day2").style.display="none"; 
+
+  // 日付指定しない場合は入力状態を未入力にする
+  // document.getElementById('input_status').selectedIndex = 1;
+
+  // 注文日
+  // var today = new Date();
+  // today.setDate(today.getDate());
+  // var yyyy = today.getFullYear();
+  // var mm = ("0" + (today.getMonth() + 1)).slice(-2);
+  // var dd = ("0" + today.getDate()).slice(-2);
+  // document.getElementById("nyuka_yotei_day1").value = (yyyy-0) + '-' + mm + '-' + dd;
+  // document.getElementById("nyuka_yotei_day2").value = yyyy + '-' + mm + '-' + dd;
+
+  // 获取3个月前的1号，并格式化为YYYY-MM-DD
+  function getThreeMonthsAgoFirstDay() {
+    const now = new Date(); // 获取当前日期
+    let year = now.getFullYear();
+    let month = now.getMonth() - 3; // 月份从0开始，减3就是3个月前
+
+    // 处理跨年的情况（比如当前是1月，减3个月就是去年10月）
+    if (month < 0) {
+      year -= 1;
+      month += 12;
+    }
+
+    // 拼接成YYYY-MM-DD格式（月份和日期补0，确保是两位）
+    const monthStr = String(month + 1).padStart(2, '0'); // 月份要+1，因为0=1月
+    const dayStr = '01'; // 固定为1号
+    return `${year}-${monthStr}-${dayStr}`;
+  }
+
+  // 页面加载完成后，设置order_day1的默认值
+  window.onload = function() {
+    const day1 = document.getElementById('date_1');
+    // 设置默认值
+    day1.value = getThreeMonthsAgoFirstDay();
+
+      //用于从顾客管理页面点击余额跳转过来， 从sessionStorage获取传入的顧客CD
+      const custCd = sessionStorage.getItem('henkin_cust_cd');
+      if (custCd) {
+          //  自动填充到顧客CD输入框
+          document.getElementById('cust_key_cd').value = custCd;
+          getUriHenkinList();
+          //  清除sessionStorage
+          sessionStorage.removeItem('henkin_cust_cd');
+      }
+  };
+
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<!--<script type="text/javascript">checkLogin("getUriHenkinList","","");</script>-->
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+<script type="text/javascript">getCustList();</script>
+</html>

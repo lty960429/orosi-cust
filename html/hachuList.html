@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>発注完了一覧表</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+      <div class="flex-row-start">
+        <div class="item-title">発注日：</div>
+        <input id="hachu_day1" type="date" style="height:24px;font-size:16px;"></input>
+        <div style="margin: 0 10px;">～</div>
+        <input id="hachu_day2" type="date" style="height:24px;font-size:16px;"></input>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <div class="flex-row-start">
+        <div class="item-title">入荷予定日：</div>
+        <input id="lian_nyuka_yoteibi" type="date" style="height:24px;font-size:16px;"></input>
+        <input type="checkbox" id="lian_nyuka_yoteibi_none" name="lian_nyuka_yoteibi_none"
+          style="transform: scale(1.5); margin: 5px;" onchange="mod_lian_nyuka_yoteibi_none('');">
+        <label id="label_lian_nyuka_yoteibi_none" for="lian_nyuka_yoteibi_none">指定しない</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 仕入先CD-->
+      <div class="flex-row-start">
+        <div class="item-title">仕入先CD：</div>
+        <input id="hachu_list_siire_cd" type="text" style="width: 250px;height:20px;font-size:20px;"
+          onclick="this.select()"></input>
+        <a id="siireCdHachuclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="click_hachulist_siirecdclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 仕入先名称-->
+      <div class="flex-row-start">
+        <div class="item-title">仕入先名称：</div>
+        <input id="hachu_list_siire_name" type="text" style="width: 250px;height:20px;font-size:20px;"
+          onclick="this.select()"></input>
+        <a id="siireNameHachuclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="click_hachulist_siirenameclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 発送先住所-->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">発送先選択：</div>
+        <select id="send_addr_key" style="width: 350px;height: 26px;" onchange="getHachuList()">
+          <option></option>
+        </select>
+        <a id="sendaddrkeyclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="hachuListClearSendAddr();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+      <!-- 発送先入力-->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">発送先入力：</div>
+        <input id="send_addr_key2" type="text" style="width: 180px;height:20px;font-size:20px;" onclick="this.select()"></input>
+        <a id="sendAddrKey2Hachuclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_hachulist_sendaddrkeyclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+      <!-- 発注書番号-->
+      <div class="flex-row-start">
+        <div class="item-title">発注書番号：</div>
+        <input id="hachu_no_key" type="text" style="width: 250px;height:20px;font-size:20px;"
+          onclick="this.select()"></input>
+        <a id="hachulisthachunoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="click_hachulist_hachunokeyclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 商品CD-->
+      <div class="flex-row-start">
+        <div class="item-title">商品CD：</div>
+        <input id="item_cd_key" type="text" style="width: 250px;height:20px;font-size:20px;"
+          onclick="this.select()"></input>
+        <a id="hachulistitemcdclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;"
+          onclick="click_hachulist_itemcdkeyclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="mail_send_none" name="mail_send_none"
+          style="transform: scale(1.5); margin-right: 5px;" onchange="hachu_list_mail_send_none();">
+        <label id="label_mail_send_none" for="mail_send_none">Mail未送信のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="pay_none" name="pay_none" style="transform: scale(1.5); margin-right: 5px;"
+          onchange="hachu_list_pay_none();">
+        <label id="label_pay_none" for="pay_none">未支払のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="nohin_none" name="nohin_none" style="transform: scale(1.5); margin-right: 5px;"
+          onchange="hachu_list_nohin_none();">
+        <label id="label_nohin_none" for="nohin_none">未納品のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="seikyusyo_none" name="seikyusyo_none"
+          style="transform: scale(1.5); margin-right: 5px;" onchange="hachu_list_seikyusyo_none();">
+        <label id="label_seikyusyo_none" for="seikyusyo_none">請求書未設定のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="kenpin_list_prt_none" name="kenpin_list_prt_none" 
+          style="transform: scale(1.5); margin-right: 5px;" onchange="mod_kenpin_list_prt_none();">
+        <label id="label_kenpin_list_prt_none" for="kenpin_list_prt_none">入荷検品一覧未印刷のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div> -->
+
+    </div>
+    <div style="width: 100px;"></div>
+
+
+    <!-- 発注一覧を検索する -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_get_hachu_list" class="actionbtn" style="height:30px; width:150px;" onclick="getHachuList();">検索
+      </div>
+    </div>
+    <div style="width: 100px;"></div>
+
+
+  </div>
+
+
+
+
+  <!-- 検索結果 -->
+  <div id="hachuList" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-center" style="line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP　MAIL送信用 -->
+  <input type="checkbox" id="pop-up_mail">
+  <div class="overlay_mail">
+    <div class="window_mail">
+      <label class="close" for="pop-up_mail">×</label>
+      <div id="popuppage_mail" class="flex-row-left" style="flex-wrap: wrap; line-height: 35px;font-size:18px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+<script>
+  // // 発注日
+  // var today = new Date();
+  // var yyyy = today.getFullYear();
+  // var mm = ("0" + (today.getMonth() + 1)).slice(-2);
+  // var dd = ("0" + today.getDate()).slice(-2);
+
+  // today.setMonth(today.getMonth() + 13);
+
+  // var yyyy2 = today.getFullYear();
+  // var mm2 = ("0" + today.getMonth()).slice(-2);
+  // var dd2 = ("0" + today.getDate()).slice(-2);
+  // document.getElementById("hachu_day2").value = yyyy2 + '-' + mm2 + '-' + dd2;
+
+  // var today_start = new Date();
+  // var today_before_n = new Date();
+  // // today_before_n.setDate(today.getDate() - 60);//60日前
+  // today_before_n.setMonth(today_start.getMonth() - 2);//2ヶ月前
+  // var yyyy1 = today_before_n.getFullYear();
+  // var mm1 = ("0" + (today_before_n.getMonth() + 1)).slice(-2);
+  // var dd1 = ("0" + today_before_n.getDate()).slice(-2);
+  // document.getElementById("hachu_day1").value = (yyyy1 - 0) + '-' + mm1 + '-' + dd1;
+
+  document.getElementById("lian_nyuka_yoteibi_none").checked = true;
+  document.getElementById("lian_nyuka_yoteibi").style.display = "none";
+  // document.getElementById("lian_nyuka_yoteibi").value = yyyy + '-' + mm + '-' + dd;
+</script>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getHachuList", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

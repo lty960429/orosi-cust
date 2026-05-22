@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>商品詳細</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/styles.css">
+
+  <style>
+    .itemdetail-page {
+      padding: 20px;
+    }
+    .itemdetail-toolbar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .itemdetail-filters {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .itemdetail-field {
+      width: 220px;
+      max-width: 100%;
+    }
+    .itemdetail-field.wide {
+      width: 220px;
+    }
+    .itemdetail-field .item-title {
+      width: auto;
+      margin-bottom: 4px;
+      color: #333;
+      font-weight: 600;
+    }
+    .itemdetail-field input.searchInput,
+    .itemdetail-field select.searchSelect {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .itemdetail-actions {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 12px;
+      margin-left: auto;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .itemdetail-page input.searchInput,
+    .itemdetail-page select.searchSelect,
+    .itemdetail-page .itemdetail-multi-display {
+      height: 32px !important;
+      line-height: 32px !important;
+      box-sizing: border-box;
+    }
+    .itemdetail-page input.searchInput {
+      padding: 0 10px;
+    }
+    .itemdetail-page select.searchSelect {
+      padding: 0 6px;
+    }
+
+    .itemdetail-page input.searchInput::placeholder {
+      color: #888;
+    }
+
+    .itemdetail-field.price-field {
+      width: 220px;
+    }
+    .itemdetail-field.price-field .itemdetail-subrow {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      margin-top: 0;
+    }
+    .itemdetail-field.price-field .itemdetail-subrow input {
+      width: calc((220px - 24px) / 2);
+    }
+
+    .itemdetail-actions .itemdetail-btn {
+      height: 34px;
+      line-height: 34px;
+      padding: 0 16px;
+      border-radius: 8px;
+      display: inline-block;
+      text-align: center;
+      user-select: none;
+      cursor: pointer;
+    }
+    .itemdetail-actions .itemdetail-btn:hover {
+      opacity: 0.85;
+    }
+
+    .itemdetail-multi {
+      position: relative;
+      width: 100%;
+    }
+    .itemdetail-multi-display {
+      width: 100%;
+      padding: 0 10px;
+      border: 1px solid #1b2538;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .itemdetail-multi-display:focus {
+      outline: none;
+      border: 1px solid green;
+      box-shadow: 0 0 3px 1px green;
+    }
+    .itemdetail-multi-panel {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cfcfcf;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      z-index: 9999;
+      padding: 10px;
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .itemdetail-multi-panel.open {
+      display: block;
+    }
+    .itemdetail-multi-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .itemdetail-multi-actions button {
+      height: 26px;
+      line-height: 26px;
+      padding: 0 10px;
+      border: 1px solid #1b2538;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .itemdetail-multi-actions button:hover {
+      opacity: 0.8;
+    }
+    .itemdetail-multi-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .itemdetail-multi-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="itemdetail-page">
+
+    <div class="itemdetail-toolbar">
+      <div class="itemdetail-filters">
+
+        <div class="itemdetail-field">
+          <div class="item-title">统计期间</div>
+          <select id="item_stat_period" class="searchSelect">
+            <option value="30">30天</option>
+            <option value="60">60天</option>
+            <option value="90">90天</option>
+            <option value="180">180天</option>
+            <option value="365">365天</option>
+          </select>
+        </div>
+
+        <div class="itemdetail-field">
+          <div class="item-title">TOP_N</div>
+          <div id="item_top_n_select_wrap">
+            <select id="item_top_n" class="searchSelect" onchange="itemDetail_onTopNChange()">
+              <option value=""></option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">全部</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+          <div id="item_top_n_custom_wrap" style="display:none;">
+            <input id="item_top_n_custom_value" type="number" class="searchInput" min="0" />
+          </div>
+        </div>
+
+        <div class="itemdetail-field">
+          <div class="item-title">排序维度</div>
+          <select id="item_sort_dim" class="searchSelect">
+            <option value="qty">销售数量</option>
+            <option value="amt">销售金额</option>
+            <option value="cust_cnt">动销客户数</option>
+          </select>
+        </div>
+
+        <div class="itemdetail-field wide">
+          <div class="item-title">品牌筛选</div>
+          <div class="itemdetail-multi" data-hidden-id="item_brand_filter" id="item_brand_filter_multi">
+            <div class="itemdetail-multi-display" tabindex="0">请选择</div>
+            <div class="itemdetail-multi-panel" id="item_brand_filter_panel">
+              <div class="itemdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+            </div>
+            <input type="hidden" id="item_brand_filter" value="">
+          </div>
+        </div>
+
+        <div class="itemdetail-field wide">
+          <div class="item-title">品类筛选</div>
+          <div class="itemdetail-multi" data-hidden-id="item_category_filter" id="item_category_filter_multi">
+            <div class="itemdetail-multi-display" tabindex="0">请选择</div>
+            <div class="itemdetail-multi-panel" id="item_category_filter_panel">
+              <div class="itemdetail-multi-actions">
+                <button type="button" data-action="all">全选</button>
+                <button type="button" data-action="clear">清空</button>
+              </div>
+            </div>
+            <input type="hidden" id="item_category_filter" value="">
+          </div>
+        </div>
+
+        <div class="itemdetail-field price-field">
+          <div class="item-title">价格区间</div>
+          <div class="itemdetail-subrow">
+            <input id="item_price_min" type="number" class="searchInput" placeholder="最低价" min="0" step="0.01" />
+            <span>～</span>
+            <input id="item_price_max" type="number" class="searchInput" placeholder="最高价" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <div class="itemdetail-field">
+          <div class="item-title">库存状态</div>
+          <select id="item_stock_status" class="searchSelect">
+            <option value="all">全部</option>
+            <option value="in_stock">有库存</option>
+            <option value="out_stock">缺货</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="itemdetail-actions">
+        <div class="itemdetail-btn font-w" style="background:#000; color:#fff;" onclick="itemDetail_onSearch()">查 询</div>
+        <div class="itemdetail-btn font-black" style="background:#EEEEEE; color:#000;" onclick="itemDetail_onReset()">重 置</div>
+      </div>
+    </div>
+
+    <div id="item_detail_result" style="margin-top: 20px;"></div>
+  </div>
+
+  <script>
+    function getDomValue(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    function itemDetail_initMultiSelect(root) {
+      var display = root.querySelector('.itemdetail-multi-display');
+      var panel = root.querySelector('.itemdetail-multi-panel');
+      var hiddenId = root.getAttribute('data-hidden-id');
+      var hidden = hiddenId ? document.getElementById(hiddenId) : null;
+
+      function updateText() {
+        var checked = panel.querySelectorAll('input[type="checkbox"]:checked');
+        var values = Array.prototype.map.call(checked, function(c){ return c.value; });
+        if (hidden) hidden.value = values.join(',');
+        display.textContent = values.length ? values.join('、') : '请选择';
+      }
+
+      function toggle() {
+        if (panel.classList.contains('open')) panel.classList.remove('open');
+        else panel.classList.add('open');
+      }
+
+      display.addEventListener('click', function(e){
+        e.stopPropagation();
+        toggle();
+      });
+      display.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+      panel.addEventListener('click', function(e){
+        e.stopPropagation();
+      });
+
+      panel.querySelectorAll('button[data-action]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var act = btn.getAttribute('data-action');
+          var boxes = panel.querySelectorAll('input[type="checkbox"]');
+          if (act === 'all') boxes.forEach(function(b){ b.checked = true; });
+          if (act === 'clear') boxes.forEach(function(b){ b.checked = false; });
+          updateText();
+        });
+      });
+
+      panel.querySelectorAll('input[type="checkbox"]').forEach(function(box){
+        box.addEventListener('change', updateText);
+      });
+
+      updateText();
+      return { updateText: updateText };
+    }
+
+    function itemDetail_initAllMultiSelects() {
+      var instances = [];
+      document.querySelectorAll('.itemdetail-multi').forEach(function(root){
+        instances.push(itemDetail_initMultiSelect(root));
+      });
+      document.addEventListener('click', function(){
+        document.querySelectorAll('.itemdetail-multi-panel.open').forEach(function(p){
+          p.classList.remove('open');
+        });
+      });
+      return instances;
+    }
+
+    function itemDetail_fillMultiPanel(panelId, list, getLabel) {
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
+      var actions = panel.querySelector('.itemdetail-multi-actions');
+      panel.innerHTML = '';
+      if (actions) panel.appendChild(actions);
+
+      (list || []).forEach(function(row){
+        var labelText = getLabel(row);
+        if (!labelText) return;
+        var label = document.createElement('label');
+        label.className = 'itemdetail-multi-option';
+        var input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = labelText;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(labelText));
+        panel.appendChild(label);
+      });
+    }
+
+    function itemDetail_buildBrandOptions() {
+      try {
+        var brand_list = JSON.parse(sessionStorage.getItem('brand_list'));
+        if (!Array.isArray(brand_list)) brand_list = [];
+        itemDetail_fillMultiPanel('item_brand_filter_panel', brand_list, function(b){
+          return (b && b.brand_name) ? String(b.brand_name).trim() : '';
+        });
+      } catch (e) {
+        itemDetail_fillMultiPanel('item_brand_filter_panel', [], function(){ return ''; });
+      }
+    }
+
+    function itemDetail_buildCategoryOptions() {
+      try {
+        var cate_list = JSON.parse(sessionStorage.getItem('cate_list'));
+        if (!Array.isArray(cate_list)) cate_list = [];
+        itemDetail_fillMultiPanel('item_category_filter_panel', cate_list, function(c){
+          return (c && c.category_name) ? String(c.category_name).trim() : '';
+        });
+      } catch (e) {
+        itemDetail_fillMultiPanel('item_category_filter_panel', [], function(){ return ''; });
+      }
+    }
+
+    function itemDetail_onSearch() {
+      var topN = itemDetail_getTopNValue();
+      var data = {
+        stat_period: getDomValue('item_stat_period'),
+        top_n: topN,
+        sort_dim: getDomValue('item_sort_dim'),
+        brand_filter: getDomValue('item_brand_filter'),
+        category_filter: getDomValue('item_category_filter'),
+        price_min: getDomValue('item_price_min'),
+        price_max: getDomValue('item_price_max'),
+        stock_status: getDomValue('item_stock_status')
+      };
+      var result = document.getElementById('item_detail_result');
+      if (result) result.innerHTML = '';
+    }
+
+    function itemDetail_onReset() {
+      document.getElementById('item_stat_period').value = '30';
+      document.getElementById('item_top_n').value = '';
+      var topNCus = document.getElementById('item_top_n_custom_value');
+      if (topNCus) topNCus.value = '';
+      var topNSelWrap = document.getElementById('item_top_n_select_wrap');
+      if (topNSelWrap) topNSelWrap.style.display = 'block';
+      var topNCusWrap = document.getElementById('item_top_n_custom_wrap');
+      if (topNCusWrap) topNCusWrap.style.display = 'none';
+      document.getElementById('item_sort_dim').value = 'qty';
+      document.getElementById('item_price_min').value = '';
+      document.getElementById('item_price_max').value = '';
+      document.getElementById('item_stock_status').value = 'all';
+
+      document.querySelectorAll('.itemdetail-multi-panel input[type="checkbox"]').forEach(function(b){ b.checked = false; });
+      document.querySelectorAll('.itemdetail-multi input[type="hidden"]').forEach(function(h){ h.value = ''; });
+      document.querySelectorAll('.itemdetail-multi-display').forEach(function(d){ d.textContent = '请选择'; });
+
+      var result = document.getElementById('item_detail_result');
+      if (result) result.innerHTML = '';
+    }
+
+    function itemDetail_onTopNChange() {
+      var v = getDomValue('item_top_n');
+      var selWrap = document.getElementById('item_top_n_select_wrap');
+      var customWrap = document.getElementById('item_top_n_custom_wrap');
+      if (!selWrap || !customWrap) return;
+      if (v === 'custom') {
+        selWrap.style.display = 'none';
+        customWrap.style.display = 'block';
+        setTimeout(function(){
+          var el = document.getElementById('item_top_n_custom_value');
+          if (el && typeof el.focus === 'function') el.focus();
+        }, 0);
+      } else {
+        selWrap.style.display = 'block';
+        customWrap.style.display = 'none';
+        var inp = document.getElementById('item_top_n_custom_value');
+        if (inp) inp.value = '';
+      }
+    }
+
+    function itemDetail_getTopNValue() {
+      var v = getDomValue('item_top_n');
+      if (v === 'custom') return getDomValue('item_top_n_custom_value');
+      return v;
+    }
+
+    itemDetail_buildBrandOptions();
+    itemDetail_buildCategoryOptions();
+    itemDetail_initAllMultiSelects();
+    itemDetail_onTopNChange();
+  </script>
+</body>
+
+</html>
+
+

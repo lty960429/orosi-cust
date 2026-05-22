@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>梱包発送一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div style="height:10px;"></div>
+
+  <!-- 検索結果 -->
+  <div id="nohinInputList"></div>
+
+</body>
+
+<script>
+  
+  // 運送会社
+  // var unso_list = JSON.parse(sessionStorage.getItem('unso_list'));
+  // const id_unso_cd = document.getElementById('unso_cd');
+  // unso_list.forEach(unso => {
+  //   const option = document.createElement('option');
+  //   option.textContent = unso.unso_name;
+  //   id_unso_cd.appendChild(option);
+  // });
+
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">konpo_list_show();</script>
+
+</html>

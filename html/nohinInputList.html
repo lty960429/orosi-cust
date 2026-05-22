@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>入庫実績入力</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+      <!-- 入荷予定日 -->
+      <div class="flex-row-start">
+        <div class="item-title">入荷予定日</div>
+        <input id="nyuka_yotei_day1" type="date" style="width: 120px;height:22px;font-size:18px;"></input>
+        <div id="nyuka_yotei_span" style="margin: 0 10px;">～</div>
+        <input id="nyuka_yotei_day2" type="date" style="width: 120px;height:22px;font-size:18px;margin-right: 10px;"></input>
+        <!-- <div style="margin: 0 10px;"></div> -->
+        <input type="checkbox" id="nyuka_yoteibi_none" name="nyuka_yoteibi_none" 
+          style="transform: scale(1.5); margin-right: 5px;" onchange="mod_nyuka_yoteibi_none();">
+        <label id="label_nyuka_yoteibi_none" for="nyuka_yoteibi_none">指定しない</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 実績入力状態 -->
+      <div class="flex-row-start">
+        <div class="item-title">入力状態</div>
+        <select id="input_status" style="width: 285px;height: 22px;font-size:18px;">
+          <option></option>
+          <option>未入力</option>
+          <option>入力完了</option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div>
+      
+      <!-- 発注書番号 -->
+      <div class="flex-row-start">
+        <div class="item-title">発注書番号</div>
+        <input id="hachu_no" type="text" style="width: 275px;height:20px;font-size:20px;" onclick="this.select();"></input>
+        <a id="hachunoclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="clickHachuNoClear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 商品CD-->
+      <div class="flex-row-start">
+        <div class="item-title">商品CD：</div>
+        <input id="nohin_input_item_cd" type="text" style="width: 275px;height:20px;font-size:20px;" onclick="this.select()"></input>
+        <a id="itemcdNohinInputclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_nohin_input_itemcdclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+      <!-- 仕入先CD-->
+      <div class="flex-row-start">
+        <div class="item-title">仕入先CD：</div>
+        <input id="nohin_input_siire_cd" type="text" style="width: 275px;height:20px;font-size:20px;" onclick="this.select()"></input>
+        <a id="siireNohinInputclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_nohin_input_siirecdclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 仕入先名-->
+      <div class="flex-row-start">
+        <div class="item-title">仕入先名：</div>
+        <input id="nohin_input_siire_name" type="text" style="width: 275px;height:20px;font-size:20px;" onclick="this.select()"></input>
+        <a id="siireNameNohinInputclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_nohin_input_siirenameclear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 発送先住所-->
+      <div class="flex-row-start">
+        <div class="item-title">発送先：</div>
+        <!-- <div style="width: 20px;"></div> -->
+        <select id="send_addr_key" style="width: 350px;height: 26px;" onchange="getNohinInputList()">
+          <option></option>
+        </select>
+        <a id="sendaddrkeyclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="nohinInputListClearSendAddr();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+      
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="kenpin_list_prt_none" name="kenpin_list_prt_none" 
+          style="transform: scale(1.5); margin-right: 5px;" onchange="nohinInput_kenpin_list_prt_none();">
+        <label id="label_kenpin_list_prt_none" for="kenpin_list_prt_none">入荷検品一覧未印刷のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" onclick="getNohinInputList();">検　索</div> 
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 入荷検品一覧を印刷する -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_hacsyo_hako_preview" class="actionbtn" style="height:30px; width:150px;" 
+        onclick="nohinInputNyukaKenpinListHako('');">入荷検品一覧印刷</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 一括入庫確定 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="nohinKakuteiIkatu" class="actionbtn" style="height:30px; width:150px;display: none;" onclick="nohinKakuteiIkatu();">一括確定</div> 
+    </div>
+
+  </div>
+
+
+  <!-- 検索結果 -->
+  <div id="nohinInputList" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  // 入荷予定日指定しないとする
+  document.getElementById("nyuka_yoteibi_none").checked = true;
+  document.getElementById("nyuka_yotei_day1").style.display="none"; 
+  document.getElementById("nyuka_yotei_span").style.display="none"; 
+  document.getElementById("nyuka_yotei_day2").style.display="none"; 
+
+  // 日付指定しない場合は入力状態を未入力にする
+  document.getElementById('input_status').selectedIndex = 1;
+
+  // 注文日
+  // var today = new Date();
+  // today.setDate(today.getDate());
+  // var yyyy = today.getFullYear();
+  // var mm = ("0" + (today.getMonth() + 1)).slice(-2);
+  // var dd = ("0" + today.getDate()).slice(-2);
+  // document.getElementById("nyuka_yotei_day1").value = (yyyy-0) + '-' + mm + '-' + dd;
+  // document.getElementById("nyuka_yotei_day2").value = yyyy + '-' + mm + '-' + dd;
+</script>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getNohinInputList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

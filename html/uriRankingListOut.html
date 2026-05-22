@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>売上Ranking出力</title>
+    <link rel="icon" type="image/png" href="../img/site_icon.png">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+            integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+    <style>
+        /* 整体工具栏容器 */
+        .ranking-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            align-items: flex-end;
+            margin: 0 20px 5px 5px;
+            padding: 16px 20px;
+            background-color: #f9fafc;
+            border: 1px solid #e8edf3;
+        }
+
+        /* 筛选区容器 */
+        .ranking-filters {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            /*flex-wrap: wrap;*/
+            gap: 12px 16px; /* 减小内部元素间距 */
+            align-items: flex-end;
+        }
+
+        /* 每个筛选字段容器 */
+        .ranking-field {
+            width: 220px; /* 统一宽度，减小宽度 */
+            max-width: 100%;
+        }
+
+        /* 日期范围字段加宽 */
+        .ranking-field.wide {
+            width: 260px;
+        }
+
+        /* 字段标题 */
+        .ranking-field .item-title {
+            width: auto;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        /* 日期区分的单选框组 */
+        .date-kbn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: nowrap;
+            align-items: center;
+        }
+
+        /* 按钮操作区 */
+        .ranking-actions {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 20px;
+            align-items: center;
+            padding: 8px 0;
+            white-space: nowrap;
+        }
+
+        /* 统一输入框和下拉框的高度 */
+        .ranking-toolbar input.searchInput,
+        .ranking-toolbar select {
+            height: 32px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        /* 链接按钮样式 */
+        .ranking-actions .link {
+            white-space: nowrap;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div style="height:10px;"></div>
+
+<div class="ranking-toolbar">
+    <div class="ranking-filters">
+
+        <div class="ranking-field wide">
+            <div class="date-kbn-group">
+                <label style="display: flex; align-items: center;height: 32px;">
+                    <input id="date_kbn_2" type="radio" name="date_kbn" checked
+                           onchange="change_date_kbn();"></input>計上年月指定
+                </label>
+                <label style="display: flex; align-items: center;height: 32px;">
+                    <input id="date_kbn_1" type="radio" name="date_kbn"
+                           onchange="change_date_kbn();"></input>注文日指定
+                </label>
+            </div>
+
+            <div class="flexLayout" style="gap: 5px; align-items: center; flex-wrap: nowrap;">
+                <input id="date_1" type="date" onchange="ranking_list_clear();"
+                       class="searchInput" style="width:120px;display: none;"></input>
+                <input id="month_1" type="month" onchange="ranking_list_clear();"
+                       class="searchInput" style="width:120px;"></input>
+                <a>～</a>
+                <input id="date_2" type="date" onchange="ranking_list_clear();"
+                       class="searchInput" style="width:120px;display: none;"></input>
+                <input id="month_2" type="month" onchange="ranking_list_clear();"
+                       class="searchInput" style="width:120px;"></input>
+            </div>
+        </div>
+        <!-- 表示帳票名 -->
+        <div class="ranking-field">
+            <div class="item-title">表示帳票名</div>
+            <div class="flexLayout">
+                <select id="ranking_kbn_selector" style="width:100%;"
+                        onchange="get_ranking_list();">
+                    <option value="101">顧客別売上</option>
+                    <option value="105">顧客Brand別売上</option>
+                    <option value="102">Brand別売上</option>
+                    <option value="107">Maker別仕入</option>
+                    <option value="104">単品売上</option>
+                    <option value="103">業績Ranking</option>
+                    <option value="109">全体売上</option>
+                    <option value="110">月別新規顧客一覧</option>
+                </select>
+            </div>
+        </div>
+        <!-- 対象Maker -->
+        <div class="ranking-field">
+            <div class="item-title">対象Maker</div>
+            <div class="flexLayout">
+                <select id="ranking_maker_selector" style="width:100%;"
+                        onchange="get_ranking_list();"></select>
+            </div>
+        </div>
+        <!-- 対象Brand -->
+        <div class="ranking-field">
+            <div class="item-title">対象Brand</div>
+            <div class="flexLayout">
+                <select id="ranking_br_selector" style="width:100%;"
+                        onchange="get_ranking_list();"></select>
+            </div>
+        </div>
+
+        <!-- 対象顧客 -->
+        <div class="ranking-field wide">
+            <div class="item-title">対象顧客</div>
+            <div class="flexLayout" style="gap: 8px; align-items: center; flex-wrap: nowrap;">
+                <input id="cust_key" type="text"
+                       onblur="getCustList();" class="searchInput" style="width: 90px;"
+                       onclick="this.select();"></input>
+                <select id="ranking_cust_selector" style="width:100%;"
+                        onclick="getCustList();"
+                        onchange="get_ranking_list();"></select>
+            </div>
+        </div>
+
+        <!-- 対象営業担当 -->
+        <div class="ranking-field">
+            <div class="item-title">対象営業担当</div>
+            <div class="flexLayout">
+                <select id="ranking_tanto_selector" style="width:200px;"
+                        onclick="getCustTantoTantoList();"
+                        onchange="get_ranking_list();"></select>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- 操作按钮区 -->
+    <div class="ranking-actions">
+        <a class="link"
+           style="height:30px; width:80px; background-color: black;color: white;border-radius: 2em;padding: 5px 15px; font-size: 16px;text-align: center;"
+           onclick="get_ranking_list();">表 示</a>
+        <a class="link" id="monthInfoLink"
+           style="display: none; height:30px; width:80px; background-color: black;color: white;border-radius: 2em;padding: 5px 15px; font-size: 16px;text-align: center;"
+           onclick="open_month_info();"
+        >表示(月別)</a>
+        <a class="link"
+           onclick="open_koseihi_chart();">📊图表</a>
+        <a class="link"
+           onclick="set_ranking_sort();">表示順設定</a>
+        <a class="link"
+           onclick="output_ranking_list();">CSV出力</a>
+        <a class="link" id="output_105_monthly" style="display: none;"
+           onclick="get_ranking_list(true);">月別CSV出力</a>
+    </div>
+</div>
+
+
+<div id="uri_ranking_list" style="margin: 20px;"></div>
+
+
+<input type="checkbox" id="pop-up">
+<div class="overlay">
+    <div class="window" id="pop-up-window">
+        <label class="close" for="pop-up">×</label>
+        <div id="popuppage" class="flex-row-start"
+             style="flex-wrap: wrap; line-height: 35px;padding: 100px;"></div>
+    </div>
+</div>
+
+
+<input type="checkbox" id="pop-up_progress">
+<div class="overlay_progress">
+    <div class="window_progress">
+        <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+</div>
+
+</body>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">
+    var date = new Date();
+    document.getElementById("date_1").value = formatDate(date, "curr_month_1");
+    document.getElementById("month_1").value = formatDate(date, "curr_month");
+    document.getElementById("month_2").value = formatDate(date, "curr_month");
+
+    var brand_list = JSON.parse(sessionStorage.getItem('brand_list'));
+    var html = `<option value=""></option>`;
+    for (var i = 0; i < brand_list.length; i++) {
+        if (brand_list[i].brand_name == "") {
+            continue;
+        }
+        html += `<option value="${brand_list[i].brand_cd}">${brand_list[i].brand_name}</option>`;
+    }
+    document.getElementById('ranking_br_selector').innerHTML = html;
+
+    var siire_list = JSON.parse(sessionStorage.getItem('siire_list'));
+    var html = `<option value=""></option>`;
+    for (var i = 0; i < siire_list.length; i++) {
+        if (siire_list[i].siire_name == "") {
+            continue;
+        }
+        html += `<option value="${siire_list[i].siire_cd}">${siire_list[i].siire_name}</option>`;
+    }
+    document.getElementById('ranking_maker_selector').innerHTML = html;
+
+    var st_101 = [
+        {cd: "11", name: "注文金額", st_no: "1001", st_kbn: "2"},
+        {cd: "12", name: "注文数量", st_no: "1002", st_kbn: "2"},
+        {cd: "13", name: "注文回数", st_no: "1003", st_kbn: "2"}
+    ];
+    sessionStorage.setItem('st_101', JSON.stringify(st_101));
+    var st_105 = [
+        {cd: "11", name: "注文金額", st_no: "1001", st_kbn: "2"},
+        {cd: "12", name: "注文数量", st_no: "1002", st_kbn: "2"}
+    ];
+    sessionStorage.setItem('st_105', JSON.stringify(st_105));
+
+    var st_102 = [
+        {cd: "11", name: "注文金額", st_no: "1001", st_kbn: "2"},
+        {cd: "12", name: "注文数量", st_no: "1002", st_kbn: "2"},
+        {cd: "13", name: "注文回数", st_no: "1003", st_kbn: "2"}
+    ];
+    sessionStorage.setItem('st_102', JSON.stringify(st_102));
+
+    var st_104 = [
+        {cd: "11", name: "注文金額", st_no: "1001", st_kbn: "2"},
+        {cd: "12", name: "注文数量", st_no: "1002", st_kbn: "2"},
+        {cd: "13", name: "注文回数", st_no: "1003", st_kbn: "2"}
+    ];
+    sessionStorage.setItem('st_104', JSON.stringify(st_104));
+
+    var st_103 = [
+        {cd: "11", name: "注文金額", st_no: "1001", st_kbn: "2"},
+        {cd: "12", name: "注文数量", st_no: "1002", st_kbn: "2"},
+        {cd: "13", name: "注文回数", st_no: "1003", st_kbn: "2"}
+    ];
+    sessionStorage.setItem('st_103', JSON.stringify(st_103));
+
+    // 初始化时切换到年月选择模式
+    change_date_kbn();
+
+    function change_date_kbn() {
+        var isMonth = document.getElementById("date_kbn_2").checked;
+        document.getElementById("date_1").style.display = isMonth ? "none" : "block";
+        document.getElementById("month_1").style.display = isMonth ? "block" : "none";
+        document.getElementById("date_2").style.display = isMonth ? "none" : "block";
+        document.getElementById("month_2").style.display = isMonth ? "block" : "none";
+    }
+
+    function open_koseihi_chart() {
+        if (!window.echarts) {
+            alert("EChartsの読み込みに失敗しました。");
+            return;
+        }
+        var ranking_kbn = document.getElementById("ranking_kbn_selector").value;
+        var raw = sessionStorage.getItem('UriRankingList');
+        if (!raw) {
+            alert("先に「表 示」を押してDataを取得してください。");
+            return;
+        }
+        var list = JSON.parse(raw);
+        if (!list || !list.length) {
+            alert("Dataがありません。");
+            return;
+        }
+        var map = {};
+        var keys = [];
+        if (ranking_kbn == "101" || ranking_kbn == "105") {
+            for (var i = 0; i < list.length; i++) {
+                var cd = list[i].cust_cd ? String(list[i].cust_cd) : String(i);
+                if (!map[cd]) {
+                    map[cd] = {
+                        cust_cd: cd,
+                        cust_name: list[i].cust_name ? String(list[i].cust_name) : "",
+                        uri_kin: 0
+                    };
+                    keys.push(cd);
+                }
+                map[cd].uri_kin += Number(list[i].uri_kin || 0);
+            }
+        } else if (ranking_kbn == "102") {
+            for (var i = 0; i < list.length; i++) {
+                var cd = list[i].brand_cd ? String(list[i].brand_cd) : String(i);
+                if (!map[cd]) {
+                    map[cd] = {
+                        cust_cd: cd,
+                        cust_name: list[i].brand_name ? String(list[i].brand_name) : "",
+                        uri_kin: 0
+                    };
+                    keys.push(cd);
+                }
+                map[cd].uri_kin += Number(list[i].uri_kin || 0);
+            }
+        } else if (ranking_kbn == "104") {
+            for (var i = 0; i < list.length; i++) {
+                var cd = list[i].item_cd ? String(list[i].item_cd) : String(i);
+                if (!map[cd]) {
+                    map[cd] = {
+                        cust_cd: cd,
+                        cust_name: list[i].item_name ? String(list[i].item_name) : "",
+                        uri_kin: 0
+                    };
+                    keys.push(cd);
+                }
+                map[cd].uri_kin += Number(list[i].uri_kin || 0);
+            }
+        }else if (ranking_kbn == "103") {
+            for (var i = 0; i < list.length; i++) {
+                var cd = list[i].tanto_cd ? String(list[i].tanto_cd) : String(i);
+                if (!map[cd]) {
+                    map[cd] = {
+                        cust_cd: cd,
+                        cust_name: list[i].tanto_name ? String(list[i].tanto_name) : "",
+                        uri_kin: 0
+                    };
+                    keys.push(cd);
+                }
+                map[cd].uri_kin += Number(list[i].uri_kin || 0);
+            }
+        }else if (ranking_kbn == "106"){
+            alert("全体売上不支持饼图展示!")
+            return;
+        }else if (ranking_kbn == "107"){
+            for (var i = 0; i < list.length; i++) {
+                var cd = list[i].maker_cd ? String(list[i].maker_cd) : String(i);
+                if (!map[cd]) {
+                    map[cd] = {
+                        cust_cd: cd,
+                        cust_name: list[i].maker_name ? String(list[i].maker_name) : "",
+                        uri_kin: 0
+                    };
+                    keys.push(cd);
+                }
+                map[cd].uri_kin += Number(list[i].hachu_kin || 0);
+            }
+        }
+        var agg = [];
+        for (var j = 0; j < keys.length; j++) {
+            agg.push(map[keys[j]]);
+        }
+        agg.sort(function (a, b) {
+            return Number(b.uri_kin) - Number(a.uri_kin);
+        });
+        var total = 0;
+        for (var k = 0; k < agg.length; k++) {
+            total += Number(agg[k].uri_kin || 0);
+        }
+        if (!total) {
+            alert("查询数据注文金额都为0,无法计算配置比。");
+            return;
+        }
+        var otherValue = 0;
+        var data = [];
+        var rui = 0;
+        for (var n = 0; n < agg.length; n++) {
+            rui += Number(agg[n].uri_kin || 0);
+            var r = rui / total;
+            var abc = (r <= 0.7 || n == 0 ? "A" : (r > 0.7 && r <= 0.9 ? "B" : "C"));
+            if (abc == "C") {
+                otherValue += Number(agg[n].uri_kin || 0);
+            } else {
+                data.push({
+                    name: agg[n].cust_name || ("Cd." + agg[n].cust_cd),
+                    value: Number(agg[n].uri_kin || 0)
+                });
+            }
+        }
+        if (otherValue > 0) {
+            data.push({name: "その他", value: otherValue});
+        }
+        var pop = document.getElementById("popuppage");
+        pop.style.padding = "20px";
+        var titleText = "";
+        switch (ranking_kbn) {
+            case "101":
+                titleText = "顧客別売上";
+                break;
+            case "102":
+                titleText = "Brand別売上";
+                break;
+            case "103":
+                titleText = "業績Ranking";
+                break;
+            case "104":
+                titleText = "単品売上";
+                break;
+            case "105":
+                titleText = "顧客Brand別売上";
+                break;
+            case "107":
+                titleText = "Maker別売上";
+                break;
+            default:
+                break;
+        }
+        pop.innerHTML = `
+                   <div style="font-size:18px;font-weight:bold;margin-bottom:10px;color:#333;">${titleText}</div>
+                   <div id="koseihiChart" style="width:80vw;max-width:900px;height:60vh;min-height:380px;"></div>
+                   `;
+        document.getElementById('pop-up').checked = true;
+        var chartDom = document.getElementById("koseihiChart");
+        var chart = echarts.init(chartDom);
+        chart.setOption({
+            tooltip: {trigger: "item"},
+            series: [{
+                type: "pie",
+                radius: ["35%", "70%"],
+                avoidLabelOverlap: true,
+                label: {
+                    show: true,
+                    formatter: "{b}  {d}%"
+                },
+                labelLine: {show: true},
+                data: data
+            }]
+        });
+        window.addEventListener("resize", function () {
+            try {
+                chart.resize();
+            } catch (e) {
+            }
+        });
+    }
+
+</script>
+
+</html>

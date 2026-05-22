@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>委託販売一覧</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;gap:20px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+  
+      <div class="margin-l20" style="position: relative;width:150px;">
+        <div class="item-title">顧客CD</div>
+        <input id="key_cust_cd" type="text" class="searchInput"
+          onclick="this.select();" onblur="itaku_list_search();"></input>
+        <a id="key_cust_cd_clear" class="actionbtn backBtn" 
+          style="background: #EC467E;display: none;"
+          onclick="itakuCustCd('');">←Reset
+        </a>
+      </div>
+
+      <div style="position: relative;">
+        <div class="item-title">顧客</div>
+        <div class="flexLayout">
+          <select id="selector_cust_cd" 
+            class="searchSelect margin-r10" style="width: 300px;"
+            onchange="itaku_list_search();"></select></div>
+      </div>
+
+      <div class="margin-l10" style="position: relative;width:150px;">
+        <div class="item-title">BrandCD</div>
+        <input id="key_brand_cd" type="number" class="searchInput" 
+          onblur="itaku_list_search();"
+          onclick="this.select();"></input>
+        <a id="key_brand_cd_clear" class="actionbtn backBtn" 
+          style="background: #EC467E;display: none;"
+          onclick="itakuBrandCd('');">←Reset
+        </a>
+      </div>
+
+      <div class="margin-l5">
+        <div class="item-title">Brand名</div>
+        <input id="key_brand_name" type="text" onblur="itaku_list_search();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <div class="margin-l10" style="position: relative;width:150px;">
+        <div class="item-title">商品CD</div>
+        <input id="key_item_cd" type="text" class="searchInput" 
+          onblur="itaku_list_search();"
+          onclick="this.select();"></input>
+        <a id="key_item_cd_clear" class="actionbtn backBtn" 
+          style="background: #EC467E;display: none;"
+          onclick="itakuItemCd('');">←Reset
+        </a>
+      </div>
+
+      <div>
+        <div class="item-title">商品名</div>
+        <input id="key_item_name" type="text" onblur="itaku_list_search();"
+          style="width: 120px;height: 32px;padding: 0 10px;"></input>
+      </div>
+
+      <!-- 在庫有のみを表示 -->
+      <div class="margin-l20">
+      </div>
+    
+      <!-- 検索 -->
+      <div class="flexLayout col00 just-end margin-t10" style="gap: 10px; ">
+        <div class="actionbtn" onclick="itaku_list_search();">検　索</div> 
+        <div class="actionbtn" onclick="downItakuList();" 
+          style="background: #979797;">一覧出力</div> 
+        <div class="actionbtn radius10" onclick="addItakuCust();" 
+          style="background: #61C3CC;">委託先登録</div>
+
+        <!-- 現在利用不可、手動で各種プラットフォームの精算Dataを利用して手動で取り込んでいる -->
+        <!-- <div class="actionbtn radius10" onclick="import_uri_data();" 
+          style="background: #61C3CC;">売上取込</div> -->
+        <div class="actionbtn radius10" onclick="import_uri_data();"
+          style="background: pink;color:black;">出庫訂単取込</div>
+        <div class="actionbtn radius10" onclick="import_zai_data();" 
+          style="background: pink;color:black;">在庫流水取込</div>
+          
+        <div class="actionbtn radius10" id="btn_regi_return_data" onclick="regi_return_data();" 
+          style="background: orange;">返却登録</div> 
+        <div class="actionbtn radius10" id="btn_save_return_data" onclick="save_return_data_prev();" 
+          style="display: none;">返却保存</div> 
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="lg-content">
+    <div class="page-layout">
+      <!-- 検索結果 -->
+      <div class="col00 lg-table">
+        <div class="f2 stickyTable col00" id="itakulist"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window" id="popuppage_window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" 
+        style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("itaku_list_search","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+<!-- <script type="text/javascript" src="../js/uploadfile.js"></script> -->
+
+</html>

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI助手を教育</title>
+    <link rel="stylesheet" href="../css/mst_style.css">
+
+    <style>
+        .link {
+            cursor: pointer;
+            text-decoration: underline;
+            color: blue;
+        }
+        .link:hover {
+           color: white;
+        }
+        .noshow {
+            display: none;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --user-msg-bg: #2563eb;
+            --bot-msg-bg: #e2e8f0;
+            --user-text: white;
+            --bot-text: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        
+        
+        .flex-row-start {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .flex-row-center {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-row-end {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-row-bet {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flex-col-start {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .flex-col-center {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }.flex-col-end {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        /* コピーアイコンのスタイル */
+        .copy-icon {
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-icon:hover {
+            color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+        .copy-icon:active {
+            transform: scale(0.95);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: var(--user-msg-bg);
+            color: var(--user-text);
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .bot-message .message-content {
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .input-container {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        #message-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        #send-button {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        #send-button:hover:not(:disabled) {
+            background: var(--secondary-color);
+        }
+
+        #send-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0.5rem 1rem;
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        .reference-docs {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 0.5rem;
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .input-container {
+                padding: 0.75rem;
+            }
+            
+            #message-input {
+                padding: 0.5rem;
+            }
+            
+            #send-button {
+                padding: 0.5rem 1rem;
+            }
+        }
+
+        
+        .note{
+            margin-top: 5px;
+            font-size: 12px;
+            color: #686868;
+        }
+
+        
+        #pop-up {
+            display: none;
+            /* label でコントロールするので input は非表示に */
+        }
+
+        .overlay {
+            display: none;
+            /* input にチェックが入るまでは非表示に */
+        }
+
+        #pop-up:checked+.overlay {
+            display: block;
+            z-index: 9999;
+            background-color: #000000b2;
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            top: 0;
+            left: 0;
+        }
+
+        .window {
+            max-width: 80%;
+            min-width: 100px;
+            overflow-y: scroll;
+            min-height: 100px;
+            max-height: 70%;
+            background-color: #ffffff;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            padding: 20px;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+        }
+        .close {
+            background: red;
+            cursor: pointer;
+            border-radius: 50vh;
+            position: absolute;
+            top: 20px;
+            width: 50px;
+            height: 50px;
+            line-height: 45px;
+            text-align: center;
+            right: 20px;
+            font-size: 30px;
+            color: #fff;
+            z-index: 1000;
+        }
+        
+        #pop-up_progress {
+            display: none;
+            /* label でコントロールするので input は非表示に */
+        }
+
+        .overlay_progress {
+            display: none;
+            /* input にチェックが入るまでは非表示に */
+        }
+
+        #pop-up_progress:checked+.overlay_progress {
+            display: block;
+            z-index: 9999;
+            background-color: #00000070;
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            top: 0;
+            left: 0;
+        }
+
+        .window_progress {
+            width: 30%;
+            overflow-y: hidden;
+            overflow-x: hidden;
+            height: 30%;
+            background-color: #ffffff;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            padding: 20px;
+            transform: translate(-50%, -50%);
+        }
+
+
+
+        .confirmBigPopup{
+            width: 800px;
+            display: flex;
+            margin: 0 auto;
+            flex-direction: column;
+            justify-content: center;
+        }
+        @media (max-width: 900px) {
+            .confirmBigPopup{
+                max-width: 95%;
+            }
+        }
+        .pageTitle{
+            font-size:28px;
+            margin-bottom: 10px;
+        }
+        .dark .pageTitle{
+            color: #fff;
+        }
+
+        table.normal th{
+            font-size:14px;
+            background: #d9e3f1;
+            font-weight: 500;
+            padding: 10px 0;
+            border: 1px solid #bec7d3;
+        }
+        table.normal td {
+            vertical-align: middle;
+            padding: 10px;
+            border: 1px solid #bec7d3;
+        }
+        table.normal td:nth-child(1){
+            text-align: right;
+            font-size:14px;
+            background: #d9e3f1;
+        }
+        table.normal td:nth-child(2){
+            width: 75%;
+        }
+
+        table.normal input[type="text"],
+        table.normal input[type="tel"],
+        table.normal input[type="mail"],
+        table.normal input[type="number"],
+        table.normal input[type="url"],
+        table.normal input[type="date"],
+        table.normal input[type="time"],
+        table.normal input[type="password"],
+        table.normal input[type="month"]{
+            height: 2.9em;
+            width: 100%;
+            padding: 5px 15px;
+            border-radius: 4px;
+            border:1px solid #a9cdd4;
+
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        table.normal select{
+            height: 3em;
+            width: 100%;
+            padding: 0 10px;
+            border-radius: 4px;
+            border:1px solid #a9cdd4;
+        }
+        table.normal textarea{
+            resize: vertical;
+            height: 6em;
+            width: 100%;
+            padding: 5px;
+            border-radius: 4px;
+            border: none;
+            box-shadow: 0 0 0 1px #d9e3f1 inset;
+        }
+
+        
+        .buttonGroup{
+            display: flex;
+            flex-wrap: nowrap;
+            column-gap: 10px;
+            width: 100%;
+            margin-top: 50px;
+            justify-content:space-between;
+        }
+        .confirmButton,.cancelButton,.ngButton{
+            font-size: 16px;
+            width: calc(50% - 30px);
+            padding: 10px 0;
+            border: none;
+            cursor: pointer;
+        }
+        .confirmButton{
+            background: rgb(0, 38, 255);
+            color: #fff;
+        }
+        .confirmButton:hover{
+            background: rgb(4, 13, 146);
+        }
+        .cancelButton{
+            background: #dddddd;
+        }
+        .cancelButton:hover{
+            background: #f0f0f0;
+        }
+
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AI助手を教育</h1>
+        <p>
+            <a class="link" onclick="show_upload_pop('TXT');">TXT</a>、
+            CSV、
+            PDF、EXCELなどのDataを送付してください。</p>
+    </div>
+
+    <div class="chat-container" id="chat-container">
+        <div class="message bot-message">
+            <div class="message-content">
+                こんにちは！メッセージとして教える内容を下の入力欄に入力してください。
+                <div class="timestamp" id="welcome-time"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="typing-indicator" id="typing-indicator">
+        <span>AIが処理中</span>
+        <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+    </div>
+
+    <div class="input-container">
+        <input 
+            type="text" 
+            id="message-input" 
+            placeholder="教えたい内容を入力してください..." 
+            autocomplete="off"
+        >
+        <button id="send-button" disabled>送信</button>
+    </div>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up">
+    <div class="overlay">
+        <div class="window" id="popuppage_window">
+            <label class="close" for="pop-up">×</label>
+            <div id="popuppage" class="flex-col-start" 
+                style="flex-wrap: wrap; line-height: 35px;"></div>
+        </div>
+    </div>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up_progress">
+    <div class="overlay_progress">
+        <div class="window_progress">
+        <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+        </div>
+    </div>
+
+
+
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+    <script>
+        var local_mem_info = localStorage.getItem('mem_info');
+        if(local_mem_info) {
+          sessionStorage.setItem('mem_info', local_mem_info);
+          localStorage.removeItem('mem_info');
+        }
+
+        // DOM要素
+        const chatContainer = document.getElementById('chat-container');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const welcomeTime = document.getElementById('welcome-time');
+
+        // ウェルカムメッセージのタイムスタンプ設定
+        welcomeTime.textContent = getCurrentTime();
+
+        // 入力監視
+        messageInput.addEventListener('input', () => {
+            sendButton.disabled = messageInput.value.trim() === '';
+        });
+
+        // Enterキーで送信
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.ctrlKey 
+                && (e.key === 'Enter' || e.key === '\n') 
+                && !sendButton.disabled) {
+                sendMessage();
+            }
+        });
+
+        // 送信ボタンクリック
+        sendButton.addEventListener('click', sendMessage);
+
+        // メッセージ送信関数
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // ユーザーメッセージを表示
+            addMessage(message, 'user');
+
+            // 入力欄をクリア
+            messageInput.value = '';
+            sendButton.disabled = true;
+
+            // タイピングインジケーター表示
+            showTypingIndicator();
+
+            try {
+                // API呼び出し
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                var paraData = {
+                    action: 'save_lg_message',
+                    user_id: mem_info.user_id,
+                    temp_id: mem_info.temp_id,
+                    message: message,
+                }
+                fetch(lambdaUrl_ai, {
+                    method: "POST", 
+                    headers: {'Content-Type': 'application/json',},
+                    body: JSON.stringify(paraData)
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === undefined || data == "Internal Server Error") {
+                        alert("Data取得失敗");
+                    } else {
+                        var res = JSON.parse(data);
+                        if (!res.isOnline) {
+                            alert("再ログインしてください。")
+                            gotologout();
+                            return;
+                        } else {
+                            addBotResponse(res.ret_mssg, "");
+                        }
+                    }
+                })
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('申し訳ありません。エラーが発生しました。後ほど再度お試しください。', 'bot');
+            } finally {
+                // タイピングインジケーター非表示
+                hideTypingIndicator();
+            }
+        }
+
+        // メッセージ追加関数
+        function addMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            // タイムスタンプ追加
+            const timestamp = document.createElement('div');
+            timestamp.className = 'timestamp';
+            timestamp.textContent = getCurrentTime();
+            contentDiv.appendChild(timestamp);
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // スクロールを最下部に
+            scrollToBottom();
+        }
+
+
+        // TXTをUP
+        function show_upload_pop(kbn) {
+            document.getElementById('pop-up').checked = true;
+            document.getElementById("popuppage").innerHTML = `
+            <div class="confirmBigPopup">
+                <div class="pageTitle">${kbn}DataをUPLOAD</div>
+                <table class="normal margin-t20" style="border-collapse: collapse;">
+                    <tr><td>Dataファイル</td>
+                        <td id="td_ai_data">
+                            <div id="ai_data_edit" ></div>
+                            <label class="bg-darkpurple font-w f2 radius10 boxshadow" 
+                                style="cursor:pointer; padding:5px; width:100px; display:block; text-align:center;margin-top:20px;"
+                                for="ai_data_selector_edit">資料選択
+                                <input type="file" style="display:none;" 
+                                    id="ai_data_selector_edit" 
+                                    accept="${
+                                        (kbn=="TXT"? '.txt, text/plain': 
+                                            (kbn=="CSV"? '.csv, text/csv': 
+                                                (kbn=="PDF"? 'application/pdf': 
+                                                    (kbn=="EXCEL"? '.xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xxxxx')
+                                                ) 
+                                            )
+                                        )}" 
+                                    onchange="uploadFiles('007', '', '');">
+                            </label>
+                        </td>
+                    </tr>
+                    <tr><td>Data種類</td>
+                        <td>
+                            <select id="ai_data_type_edit">
+                                <option value="">選択してください</option>
+                                <option value="MEETING_MINUTES">議事録・チャット履歴など</option>
+                                <option value="TECHNICAL">技術書類</option>
+                                <option value="MANUAL">操作手順書など</option>
+                                <option value="CONTRACT">契約書など</option>
+                            </select>
+                            <div class="note">Data種類を選択してください。（必須）</div>
+                        </td>
+                    </tr>
+                    <tr><td>Data名</td>
+                        <td>
+                            <input style="padding:10px; width:100%;margin-top:10px;" id="ai_data_name_edit"></input>
+                            <div class="note">分かりやすい名前を付けてください。（任意）</div>
+                        </td>
+                    </tr>
+                    </table>
+                <div class="buttonGroup">
+                    <button class="cancelButton" id="cancelButton" onclick="getDom('pop-up').checked=false;">キャンセル</button>
+                    <button class="confirmButton" id="confirmButton" onclick="save_ai_data('${kbn}');">登録する</button>
+                </div>
+            </div>
+            `;
+        }
+
+        function save_ai_data(kbn) {
+            var fileName = getDom("ai_data_name_edit").value;
+            var fileKey = getDom("ai_data_edit").dataset.fileKey;
+            if(!fileKey || fileKey=="") {
+                alert("Dataファイルを選択してください。");
+                return;
+            }
+
+            var fileType = getDom("ai_data_type_edit").value;
+            if(fileType=="") {
+                alert("Data種類を選択してください。");
+                return;
+            }
+
+            // タイピングインジケーター表示
+            showTypingIndicator();
+
+            try {
+                // API呼び出し
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                var paraData = {
+                    action: 'save_lg_ai_data',
+                    user_id: mem_info.user_id,
+                    temp_id: mem_info.temp_id,
+                    fileName: fileName,
+                    fileType: fileType,
+                    fileKey: fileKey,
+                    kbn: kbn
+                }
+                fetch(lambdaUrl_ai, {
+                    method: "POST", 
+                    headers: {'Content-Type': 'application/json',},
+                    body: JSON.stringify(paraData)
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === undefined || data == "Internal Server Error") {
+                        alert("Data取得失敗");
+                    } else {
+                        var res = JSON.parse(data);
+                        if (!res.isOnline) {
+                            alert("再ログインしてください。")
+                            gotologout();
+                            return;
+                        } else {
+                            // ボットの応答を表示
+                            // addBotResponse(data.answer, data.references);
+                            addBotResponse("承知しました！", "");
+                        }
+                    }
+                })
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('申し訳ありません。エラーが発生しました。後ほど再度お試しください。', 'bot');
+            } finally {
+                // タイピングインジケーター非表示
+                hideTypingIndicator();
+            }
+        }
+
+
+
+        // ボット応答表示関数
+        function addBotResponse(answer, references = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // 回答本文
+            const answerText = document.createElement('div');
+            answerText.textContent = answer;
+            contentDiv.appendChild(answerText);
+            
+            // 参考資料がある場合
+            if (references && references.length > 0) {
+                const refDiv = document.createElement('div');
+                refDiv.className = 'reference-docs';
+                refDiv.innerHTML = `<strong>参考資料:</strong> ${references.join(', ')}`;
+                contentDiv.appendChild(refDiv);
+            }
+            
+            // タイムスタンプ
+            const timestamp = document.createElement('div');
+            timestamp.className = 'timestamp';
+            timestamp.textContent = getCurrentTime();
+            contentDiv.appendChild(timestamp);
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            scrollToBottom();
+        }
+
+        // タイピングインジケーター表示
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+        }
+
+        // タイピングインジケーター非表示
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // スクロールを最下部に
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 現在時刻取得
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('ja-JP', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // ユーザーID生成（簡易版）
+        function getUserId() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            return userId;
+        }
+
+        // 初期フォーカス
+        messageInput.focus();
+    </script>
+</body>
+</html>

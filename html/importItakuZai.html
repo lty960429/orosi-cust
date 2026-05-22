@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>委託販売 在庫流水取込</title>
+    <link rel="icon" type="image/png" href="../img/site_icon.png">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/style_2.css">
+    <style type="text/css"></style>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" 
+        crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" 
+        href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/ui/trumbowyg.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/ui/trumbowyg.colors.min.css"
+        integrity="sha512-vw0LMar38zTSJghtmUo0uw000TBbzhsxLZkOgXZG+U4GYEQn+c+FmVf7glhSZUQydrim3pI+/m7sTxAsKhObFA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+    
+</head>
+
+<body>
+    <div id="div_header"></div>
+
+    <div class="flexLayout layout-wrap col00 mx-auto" 
+        style="padding:75px 00px 0px 260px;">
+        <div class="col00 bg-Lgray padding20 " id="productCSVArea">
+            <div class="flexLayout margin-b10 just-content">
+                <div id="pageTitle"></div>
+                
+            </div>
+            <!-- TIP -->
+            <div class="tipmessage layout-wrap f2" style="line-height: 26px;">
+                <div class="col00" id="info_step_1">
+                    <span class="fw-b">Step 1.</span>
+                    Prepare 
+                    <a class="link" onclick="getItakuUriDataFormat('zai');">data file</a>
+                    in this format.
+                </div>
+                <div class="col00">
+                    <span class="fw-b">Step 2.</span>
+                    Add the year and month (6 digits) to the beginning of the file name. 
+                    →<span style="color:blue;font-weight:bold;"> 202501_</span>fileName.xxx
+                </div>
+                <div class="col00">
+                    <span class="fw-b">Step 3.</span>
+                    Select the data file and press the Start Import button.
+                </div>
+        
+                <div id="outbox" style="display: flex; flex-direction: column; justify-content: center;text-align: center; width: 100%;">
+                    <div id="dropbox">
+                        <input id="fileUpload" type="file" accept=".csv">
+                        <span id="tipNote">
+                            ここにDataファイルをクリック、またはドラッグ＆ドロップして選択してください。
+                            <br/>
+                            请选择或拖放需要读入的文件到这里。
+                        </span>
+                        <div class="flex layout-wrap align-center">
+                            <a id='selectedFile'></a> 
+                            <div id="removeFile" style="display: none;"     
+                                class="paddingSbtn bg-pink font-w margin-t10 btn f2">削除
+                            </div>
+                        </div>
+                    </div>
+                    <div style=" display: none; margin: 0 auto;">
+                        <span style="color:black;font-weight:bold;">売上月の月末時点の日本円への換算Rate</span>
+                    </div>
+                    <div style=" display: none; margin: 0 auto;margin-bottom: 20px;">
+                        <input id="uri_kin_rate" type="number" 
+                            style="padding: 10px;text-align: center;font-size:20px;color:red;"
+                            onclick="this.select();"
+                            value="0.0488"></input>
+                    </div>
+                    <div style=" display: block; margin: 0 auto;">
+                        <button type="button" id="productRead" 
+                            onclick="startImportItakuZai()"
+                        class="actionbtn">在庫流水取込を開始</button>
+                    </div>
+                </div>  
+            </div>
+          
+        </div>
+        
+    </div>
+
+    <!-- working mask. -->
+    <div id="loading" style="display: none; flex-direction: column;justify-content: center;align-items: center;">
+        <img alt="" src="../img/upload.svg">
+        <div style="height: 20px;"></div>
+        <div style="margin-top: 50px;color: white;">取込中</div>
+    </div>
+
+    <script>
+        var dropbox, fileUpload;
+        let selectedFile = null;
+
+        dropbox = document.getElementById("dropbox");
+        dropbox.addEventListener("dragenter", dragenter, false);
+        dropbox.addEventListener("dragover", dragover, false);
+        dropbox.addEventListener("dragleave", dragleave, false);
+        dropbox.addEventListener("drop", drop, false);
+
+        fileUpload = document.getElementById("fileUpload");
+        fileUpload.addEventListener("change", updateName, false)
+
+        // 目标进入drop区域
+        function dragenter(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#414141'
+        }
+        
+        // 目标位于drop区域上方
+        function dragover(e) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+        
+        // 目标离开drop区域
+        function dragleave(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fff';
+        }
+        
+        //简单的函数来检查文件扩展名是否为.csv
+        function isValidFile(file) {
+            var valid = true;
+            var cust_cd = sessionStorage.getItem("imp_curr_cust_cd");
+            var file_ext = sessionStorage.getItem("imp_curr_file_ext");
+            if(!file.name.endsWith(file_ext)) {
+                valid = false;
+            };
+            return valid;
+        }
+
+        // 目标在drop区域被释放/放置（松开鼠标）
+        function drop(e) {
+            var file_ext = sessionStorage.getItem("imp_curr_file_ext");
+            e.stopPropagation();
+            e.preventDefault();
+            dropbox.style.background = '#fbfbfb';
+
+            var dt = e.dataTransfer;
+            var files = dt.files;
+
+            if (files.length > 0 && isValidFile(files[0])) {
+                selectedFile = files[0];
+                document.getElementById('selectedFile').innerText = files[0].name;
+                document.getElementById('fileUpload').files = files;
+                document.getElementById('removeFile').style.display = 'inline';
+            } else {
+                showErrorTip(`Data種類が合っておらず、${file_ext}ファイルを選択してください。\r\n(数据类型不正确，请选择${file_ext}文件)`);
+                selectedFile = null;
+            }
+        }
+
+        function updateName() {
+            var file = this.files[0];
+            if (file && isValidFile(file)) {
+                selectedFile = file;
+                document.getElementById('selectedFile').innerText = file.name;
+                document.getElementById('removeFile').style.display = 'inline';
+
+            } else {
+                showErrorTip(`Data種類が合っておらず、${file_ext}ファイルを選択してください。\r\n(数据类型不正确，请选择${file_ext}文件)`);
+                selectedFile = null;
+            }
+        }
+
+        // 显示错误提示的函数
+        function showErrorTip(message) {
+            var tipNote = document.getElementById('tipNote');
+            tipNote.innerHTML = `<div class="font-pink f2 fw-b">${message}<br/>(Return in 3 seconds.)</div>`;
+            
+            setTimeout(function() {
+                tipNote.innerHTML = `
+                ここにDataファイルをクリック、またはドラッグ＆ドロップして選択してください。
+                <br/>
+                请选择或拖放需要读入的文件到这里。
+                `;
+            }, 3000);
+         }
+
+        function startImportItakuZai() {
+            var file_ext = sessionStorage.getItem("imp_curr_file_ext");
+            var elements = document.getElementById('fileUpload');
+            if (elements && elements.files) {
+                if (elements.files.length > 0) {
+                    var uri_month = elements.files[0].name.substring(0, 6);
+ 
+                    if(!isValidYearMonth(uri_month)) {
+                        alert("売上年月[yyyymm]をファイル名の先頭に設定してください。\r\n(请把销售年月[yyyymm]设置在文件名的开头)\r\n\r\n例：202501_fileName.xxx");
+                        return;
+                    } else {
+                        var uri_kin_rate = document.getElementById("uri_kin_rate").value;
+                        // if(uri_kin_rate <= 0) {
+                        //     alert("日本円への換算Rateが不正確。");
+                        //     return;
+                        // }
+                        // if(!confirm("日本円への換算Rateは【" + uri_kin_rate + "】。\r\n\r\nAre you sure?")) {
+                        //     return;
+                        // }
+
+                        if(file_ext == ".csv") {
+                            var reader = new FileReader();
+                            reader.onload = function(e) {
+                                var contents = e.target.result;
+                                var lines = contents.split('\n').map(line => line.trim());
+                                console.log("itakuuri_data_sample:", itakuuri_data_sample);
+                                console.log("data_title:", lines[0]);
+
+                                if(lines[0].replace(/"/g, "") == itakuuri_data_sample.replace(/"/g, "")) {
+                                    handleFiles(elements.files, uri_kin_rate);
+                                } else {
+                                    alert("Dataフォーマットが合っていない。(数据格式不正确)");
+                                    return;
+                                }
+                            };
+                            reader.readAsText(elements.files[0]);
+                        }
+                        else if(file_ext == ".xlsx") {
+                            impItakuData_excel('zai', elements.files, uri_kin_rate);
+                        }
+                    }
+                } else {
+                    alert("Dataファイルを選択してください。(请先选择文件)");
+                    return;
+                }
+
+
+                
+            }
+        }
+
+        function showUploading(bVisible) {
+            var ele = document.getElementById('loading');
+            ele && (ele.style.display = bVisible ? 'flex' : 'none')
+        }
+
+        function handleFiles(files, uri_kin_rate) {
+            showUploading(true)
+
+            // try to send.
+            var mem_info = sessionStorage.getItem('mem_info');
+            var cust_cd = sessionStorage.getItem("imp_curr_cust_cd");
+            var str_now = getCurrTime();
+
+            var data = new FormData();
+            data.append("filekbn", "itakuuri");
+            data.append("filename", files[0]);
+            data.append("name", files[0].name);
+            data.append("cust_cd", cust_cd);
+            data.append("uri_kin_rate", uri_kin_rate);
+            data.append("mem_info", mem_info);
+
+            $.ajax({
+                // action: "save_csv",
+                url: lambdaUrl_csvup + "?user_id=" + JSON.parse(mem_info).user_id,
+                type: 'POST',
+                data: data,
+                cache: false,
+                processData: false,
+                contentType: false,
+                success: (data, status, xhr) => {
+                    console.log("status:", status);
+                    console.log("data:", data);
+                    if(data.res) {
+                        // alert(`取込成功\r\n\r\n請求書発行画面で、注文番号：【${data.msg}】の請求書を発行してください。`);
+                        alert(`取込成功`);
+                        href_url = rootPath + "/html/itakuItem.html";
+                        window.location.href = href_url;
+                        return;
+                    } else {
+                        alert(`取込失敗(${str_now})\r\n${data.msg}`);
+                        return;
+                    }
+                    // showUploadTips("取込が正常に完了しました。")
+                    // 商品CSV取込 CSV一覧
+                    // importCSVList_search();
+                },
+                error: (xhr, status, err) => {
+                    console.log("data:", data);
+                    console.log("status:", status);
+                    alert(`取込失敗(${str_now})`);
+                },
+                complete: (xhr, status) => {
+                    hideLoading();
+                }
+            });
+        }
+
+        function showUploadTips(msg) {
+            var ele = document.getElementById('uploadResult');
+            if (ele) {
+                ele.innerText = msg;
+            }
+        }
+
+        function hideLoading() {
+            setTimeout(() => {
+                showUploading(false)
+            }, 1000);
+        }
+
+        document.getElementById('removeFile').addEventListener('click', function() {
+            // 清除文件输入并隐藏#removeFile按钮
+            document.getElementById('fileUpload').value = '';
+            this.style.display = 'none'; // 隐藏删除按钮
+            document.getElementById('selectedFile').innerText = ''; // 清除文件名显示
+            selectedFile = null; // 重置 selectedFile 为 null
+
+            // 如果需要，也可以恢复#dropbox的初始样式
+            var dropbox = document.getElementById('dropbox');
+            dropbox.style = '';
+            // 根据需要添加或删除任何类
+        });
+
+        // CSV一覧に戻る
+        function gotoCsvList() {
+            document.getElementById('productCSVArea').style.display = '';
+            document.getElementById('productKari').style.display = 'none';
+        }
+
+
+    </script>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up">
+    <div class="overlay">
+        <div class="window">
+            <label class="close" for="pop-up">×</label>
+            <div class="popup-content f2" id="messageContainer"></div>
+        </div>
+    </div>
+
+    <!-- POP UP -->
+    <input type="checkbox" id="pop-up_progress">
+    <div class="overlay_progress">
+    <div class="window_progress">
+        <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+    </div>
+
+    <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+    <div id="div_footer"></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.25.2/trumbowyg.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/plugins/colors/trumbowyg.colors.min.js"
+  integrity="sha512-SHpxBJFbCaHlqGpH13FqtSA+QQkQfdgwtpmcWedAXFCDxAYMgrqj9wbVfwgp9+HgIT6TdozNh2UlyWaXRkiurw=="
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+<script type="text/javascript">checkLogin("getImportItakuZai","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>請求書発行</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:120px 20px 50px 280px;">
+
+    <div>
+      <!-- 顧客CD -->
+      <div class="flex-row-start">
+        <div class="item-title">顧客CD：</div>
+        <input id="key_cust_cd" type="text" style="width: 180px;height:20px;font-size:20px;" onclick="this.select()"></input>
+        <a id="custcdclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="getSeikyusyoHakoList('', false);">←戻す
+        </a>
+        <div style="height: 5px;"></div>
+      </div>
+      <div style="height: 10px;"></div>
+
+      <!-- 請求書発行可のみを表示 -->
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="seikyusyo_hako_ka_only" name="seikyusyo_hako_ka_only" 
+          style="transform: scale(1.5); margin-right: 5px;" onchange="seikyusyo_hako_ka_only();" checked>
+        <label id="label_seikyusyo_hako_ka_only" for="seikyusyo_hako_ka_only">請求書発行可のみを表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div class="actionbtn" style="height:30px; width:150px;" 
+        onclick="getSeikyusyoHakoList('-1', false);">検　索</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+    <!-- 請求書Preview -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_seikyusyo_preview" class="actionbtn" style="height:30px; width:150px;display: none;" 
+        onclick="clickHako('9', 0);">Preview</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+    <!-- 請求書発行 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_seikyusyo_hako" class="actionbtn" style="height:30px; width:150px;display: none;" 
+        onclick="clickHako('1', 0);">請求書発行</div> 
+    </div>
+    <div style="width: 50px;"></div>
+    
+    <!-- 請求書一括発行 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="id_seikyusyo_bulk_hako" class="actionbtn" style="height:30px; width:150px;" 
+        onclick="clickBulkHako();">即時一括発行</div> 
+    </div>
+    <div style="width: 50px;"></div>
+
+  </div>
+
+  
+  <!-- 検索結果 -->
+  <div id="seikyusyoHakolist" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+ 
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getSeikyusyoHakoList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

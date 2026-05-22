@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI翻訳</title>
+
+    <style>
+        .link {
+            cursor: pointer;
+            text-decoration: underline;
+            color: blue;
+        }
+        .link:hover {
+           color: white;
+        }
+        .noshow {
+            display: none;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --user-msg-bg: #2563eb;
+            --bot-msg-bg: #e2e8f0;
+            --user-text: white;
+            --bot-text: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        
+        .flex-row-start {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .flex-row-center {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-row-end {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-row-bet {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flex-col-start {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .flex-col-center {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }.flex-col-end {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        /* コピーアイコンのスタイル */
+        .copy-icon {
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-icon:hover {
+            color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+        .copy-icon:active {
+            transform: scale(0.95);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: var(--user-msg-bg);
+            color: var(--user-text);
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .bot-message .message-content {
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .input-container {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        #message-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        #send-button {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        #send-button:hover:not(:disabled) {
+            background: var(--secondary-color);
+        }
+
+        #send-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0.5rem 1rem;
+            background: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        .reference-docs {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 0.5rem;
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .input-container {
+                padding: 0.75rem;
+            }
+            
+            #message-input {
+                padding: 0.5rem;
+            }
+            
+            #send-button {
+                padding: 0.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AI翻訳</h1>
+        <p>翻訳したい内容を下記の入力欄に入力してください。</p>
+        <a class="link pointer" onclick="goto_busi_ai_translate_add();">Input</a>
+    </div>
+
+    <div class="chat-container" id="chat-container">
+        <div class="message bot-message">
+            <div class="message-content">
+                こんにちは！今日も翻訳サポートさせていただきますね。
+                <div class="timestamp" id="welcome-time"></div>
+            </div>
+        </div>
+        <div id="msgs"></div>
+    </div>
+
+    <div class="typing-indicator" id="typing-indicator">
+        <span>AIが翻訳中</span>
+        <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+    </div>
+
+    <div class="input-container">
+        <textarea 
+            type="text" 
+            id="message-input" 
+            placeholder="原文を入力してください..." 
+            autocomplete="off"
+            rows="5"
+        ></textarea>
+
+        <button id="send-button" disabled>送信</button>
+    </div>
+
+    <script type="text/javascript" src="../js/sitesdk.js"></script>
+    <script>
+        var local_mem_info = localStorage.getItem('mem_info');
+        if(local_mem_info) {
+          sessionStorage.setItem('mem_info', local_mem_info);
+          localStorage.removeItem('mem_info');
+        }
+
+        // DOM要素
+        const chatContainer = document.getElementById('chat-container');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const welcomeTime = document.getElementById('welcome-time');
+
+        // ウェルカムメッセージのタイムスタンプ設定
+        welcomeTime.textContent = getCurrentTime();
+
+        // メッセージ取得関数
+        async function getMessage() {
+            try {
+                // API呼び出し
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                var paraData = {
+                    action: 'get_lg_translate_history',
+                    user_id: mem_info.user_id,
+                    temp_id: mem_info.temp_id,
+                }
+                fetch(lambdaUrl_ai, {
+                    method: "POST", 
+                    headers: {'Content-Type': 'application/json',},
+                    body: JSON.stringify(paraData)
+                })
+                .then(response => response.text())
+                .then(data => {
+                    // タイピングインジケーター非表示
+                    hideTypingIndicator();
+
+                    if (data === undefined || data == "Internal Server Error") {
+                        alert("Data取得失敗");
+                    } else {
+                        var res = JSON.parse(data);
+                        if (!res.isOnline) {
+                            alert("再ログインしてください。")
+                            gotologout();
+                            return;
+                        } else {
+                            var trans_list = res.trans_list;
+                            sessionStorage.setItem('trans_list', JSON.stringify(trans_list));
+                            showMessage();
+                        }
+                    }
+                })
+
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('', '申し訳ありません。エラーが発生しました。後ほど再度お試しください。',);
+            } finally {
+                // タイピングインジケーター非表示
+                hideTypingIndicator();
+            }
+        }
+        // getMessage();
+
+        // メッセージ表示関数
+        function showMessage() {
+            var trans_list = JSON.parse(sessionStorage.getItem('trans_list'));
+            if(trans_list==null) {trans_list = [];}
+            
+            var html = ``;
+            for(var i = 0; i < trans_list.length; i++) {
+                var question = trans_list[i].question;
+                var answer = trans_list[i].answer;
+                var upd_dt = trans_list[i].upd_dt;
+                var type = "";
+
+                type = "user";
+                html += `
+                <div class="message ${type}-message">
+                    <div class="message-content">${question}
+                        <div class="flex-row-bet">
+                            <span class="copy-icon timestamp"
+                                onclick="copyToClipboard('${type}', ${i});">
+                                <i class="bx bx-copy-alt" id="copy_btn_${i}_${type}"></i>
+                            </span>
+                            <div class="timestamp">${upd_dt}</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+
+                type = "bot";
+                html += `
+                <div class="message ${type}-message">
+                    <div class="message-content">${answer}
+                        <div class="flex-row-bet">
+                            <span class="copy-icon timestamp"
+                                onclick="copyToClipboard('${type}', ${i});">
+                                <i class="bx bx-copy-alt" id="copy_btn_${i}_${type}"></i>
+                            </span>
+                            <div class="timestamp">${upd_dt}</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+            document.getElementById("msgs").innerHTML = html;
+
+            // スクロールを最下部に
+            scrollToBottom();
+        }
+
+        // メッセージ追加関数
+        function addMessage(question, answer) {
+            var trans_list = JSON.parse(sessionStorage.getItem('trans_list'));
+            if(trans_list==null) {trans_list = [];}
+            
+            var obj = {};
+            obj.def_cd = 0;
+            obj.question = question;
+            obj.answer = answer;
+            obj.upd_dt = getCurrentTime();
+            trans_list.push(obj);
+
+            sessionStorage.setItem('trans_list', JSON.stringify(trans_list));
+            showMessage();
+        }
+
+
+        // コピー処理
+        function copyToClipboard(type, rowi) {
+            var trans_list = JSON.parse(sessionStorage.getItem('trans_list'));
+            if(trans_list==null) {trans_list = [];}
+
+            var clipboardText = (type=="user"? trans_list[rowi].question: trans_list[rowi].answer);
+            if (navigator.clipboard == undefined) {
+                // IE
+                window.clipboardData.setData('Text', clipboardText);
+            } else {
+                // IE以外
+                navigator.clipboard.writeText(clipboardText);
+            }
+
+            document.getElementById(`copy_btn_${rowi}_${type}`).innerText = " コピーしました";
+
+            setTimeout(function () {
+                document.getElementById(`copy_btn_${rowi}_${type}`).innerText = "";
+            }, 2000);
+
+        }
+
+
+
+
+        // 入力監視
+        messageInput.addEventListener('input', () => {
+            sendButton.disabled = messageInput.value.trim() === '';
+        });
+
+        // Enterキーで送信
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.ctrlKey 
+                && (e.key === 'Enter' || e.key === '\n') 
+                && !sendButton.disabled) {
+                event.preventDefault(); // 改行を防止
+                sendMessage();
+            }
+        });
+
+        // 送信ボタンクリック
+        sendButton.addEventListener('click', sendMessage);
+
+        // メッセージ送信関数
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            messageInput.inert = true; // 入力欄を非活性
+            sendButton.disabled = true; // 入力欄を非活性
+            showTypingIndicator(); // タイピングインジケーター表示
+
+            try {
+                // API呼び出し
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                var api_url = "https://n8n.i-smart-city.com/webhook/92d6de28-2dd0-493c-97d4-95061a414c97?id="+mem_info.user_id+"&chat_msg="+message;
+                fetch(api_url, {
+                    method: "GET", 
+                    headers: {'Content-Type': 'application/json',}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("datas:", data);
+                    addMessage(message.replaceAll("\n", "<br>"), data.output.replaceAll("\n", "<br>"));
+                    
+                    // 入力欄を活性に
+                    messageInput.inert = false;
+                    // 入力欄をクリア
+                    messageInput.value = '';
+                    sendButton.disabled = true;
+                    // タイピングインジケーター非表示
+                    hideTypingIndicator();
+                })
+
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('', '申し訳ありません。エラーが発生しました。後ほど再度お試しください。', 'question');
+                hideTypingIndicator();
+                messageInput.inert = false;
+                sendButton.disabled = false;
+            } finally {
+                // タイピングインジケーター非表示
+                // hideTypingIndicator();
+            }
+        }
+
+
+        async function sendMessage_back() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // 入力欄をクリア
+            // messageInput.value = '';
+            // sendButton.disabled = true;
+
+            // 入力欄を非活性
+            messageInput.inert = true;
+            sendButton.disabled = true;
+
+
+            // タイピングインジケーター表示
+            showTypingIndicator();
+
+            try {
+                // API呼び出し
+                var mem_info = JSON.parse(sessionStorage.getItem('mem_info'));
+                var paraData = {
+                    action: 'get_lg_translate',
+                    user_id: mem_info.user_id,
+                    temp_id: mem_info.temp_id,
+                    question: message,
+                }
+                fetch(lambdaUrl_ai, {
+                    method: "POST", 
+                    headers: {'Content-Type': 'application/json',},
+                    body: JSON.stringify(paraData)
+                })
+                .then(response => response.text())
+                .then(data => {
+                    // タイピングインジケーター非表示
+                    hideTypingIndicator();
+
+                    if (data === undefined || data == "Internal Server Error") {
+                        alert("Data取得失敗");
+                    } else {
+                        var res = JSON.parse(data);
+                        if (!res.isOnline) {
+                            alert("再ログインしてください。")
+                            gotologout();
+                            return;
+                        } else {
+                            // ユーザーメッセージを表示
+                            addMessage(message, res.answer);
+                            // addMessage(res.answer, 'bot');
+
+                            // 入力欄を活性に
+                            messageInput.inert = false;
+                            
+                            // 入力欄をクリア
+                            messageInput.value = '';
+                            sendButton.disabled = true;
+
+                            // ボットの応答を表示
+                            // addBotResponse(data.answer, data.references);
+                            // console.log("res:", res);
+                            // addBotResponse(res.answer, "");
+                        }
+                    }
+                })
+
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('', '申し訳ありません。エラーが発生しました。後ほど再度お試しください。');
+                messageInput.inert = false;
+                sendButton.disabled = false;
+            } finally {
+                // タイピングインジケーター非表示
+                // hideTypingIndicator();
+            }
+        }
+
+        // メッセージ追加関数
+        // function addMessage(text, type) {
+        //     const messageDiv = document.createElement('div');
+        //     messageDiv.className = `message ${type}-message`;
+            
+        //     const contentDiv = document.createElement('div');
+        //     contentDiv.className = 'message-content';
+        //     contentDiv.textContent = text;
+            
+        //     // タイムスタンプ追加
+        //     const timestamp = document.createElement('div');
+        //     timestamp.className = 'timestamp';
+        //     timestamp.textContent = getCurrentTime();
+        //     contentDiv.appendChild(timestamp);
+            
+        //     messageDiv.appendChild(contentDiv);
+        //     chatContainer.appendChild(messageDiv);
+            
+        //     // スクロールを最下部に
+        //     scrollToBottom();
+        // }
+
+        // ボット応答表示関数
+        function addBotResponse(answer, references = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // 回答本文
+            const answerText = document.createElement('div');
+            answerText.textContent = answer;
+            contentDiv.appendChild(answerText);
+            
+            // 参考資料がある場合
+            if (references && references.length > 0) {
+                const refDiv = document.createElement('div');
+                refDiv.className = 'reference-docs';
+                refDiv.innerHTML = `<strong>参考資料:</strong> ${references.join(', ')}`;
+                contentDiv.appendChild(refDiv);
+            }
+            
+            // タイムスタンプ
+            const timestamp = document.createElement('div');
+            timestamp.className = 'timestamp';
+            timestamp.textContent = getCurrentTime();
+            contentDiv.appendChild(timestamp);
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            scrollToBottom();
+        }
+
+        // タイピングインジケーター表示
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+        }
+
+        // タイピングインジケーター非表示
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // スクロールを最下部に
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 現在時刻取得
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('ja-JP', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // ユーザーID生成（簡易版）
+        function getUserId() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            return userId;
+        }
+
+        // 初期フォーカス
+        messageInput.focus();
+    </script>
+</body>
+</html>

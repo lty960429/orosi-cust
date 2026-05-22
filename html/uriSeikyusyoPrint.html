@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>売上請求書管理</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+    integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/encoding-japanese/encoding.min.js"></script>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  
+  <div class="flex-row-start" style="align-items: flex-end; background-color: antiquewhite; padding:100px 20px 50px 280px;">
+    <div>
+
+      <!-- 売上年月 -->
+      <div class="flex-row-start">
+        <div class="item-title">売上年月：</div>
+        <input id="uri_yyyymm" type="month" 
+          style="height:24px;font-size:16px;"
+          onchange="mod_uri_yyyymm();">
+        </input>
+        <input type="checkbox" id="uri_yyyymm_none" name="uri_yyyymm_none" 
+          style="transform: scale(1.5); margin: 5px;" 
+          onchange="mod_uri_yyyymm_none();">
+        </input>
+        <label id="label_uri_yyyymm_none" for="uri_yyyymm_none">指定しない</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+      <div class="flex-row-start">
+        <div class="item-title">入金方式：</div>
+        <select id="nyukin_kbn" style="width: 250px;height: 26px;" 
+          onchange="getUriSeikyusyoPrintList()">
+          <option></option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div>
+      
+      
+      <!-- 注文状態 -->
+      <div class="flex-row-start">
+        <div class="item-title"></div>
+        <input type="checkbox" id="haso_kanryo_none" name="haso_kanryo_none" 
+          style="transform: scale(1.5); margin-right: 5px;" 
+          onchange="uri_seikyusyo_haso_kanryo_none();">
+        <label id="label_haso_kanryo_none" for="haso_kanryo_none">発送未完了も表示</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+
+      <!-- 印刷状態 -->
+      <!-- <div class="flex-row-start">
+        <div class="item-title">印刷状態：</div>
+        <select id="print_status" style="width: 247px;height: 21px;">
+          <option>未印刷</option>
+          <option>印刷済</option>
+        </select>
+      </div>
+      <div style="height: 5px;"></div> -->
+      
+      <!-- 顧客CD-->
+      <div class="flex-row-start">
+        <div class="item-title">顧客CD：</div>
+        <input id="seikyusyo_cust_cd" type="text" style="width: 240px;height:20px;font-size:20px;" 
+          onblur="seikyusyo_cust_cd_onblur();"
+          onclick="this.select()"></input>
+        <a id="seikyusyo_cust_cd_clear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_seikyusyo_custcd_clear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 顧客名称-->
+      <div class="flex-row-start">
+        <div class="item-title">顧客名称：</div>
+        <input id="seikyusyo_cust_name" type="text" style="width: 240px;height:20px;font-size:20px;" 
+          onblur="seikyusyo_cust_name_onblur();"
+          onclick="this.select()"></input>
+        <a id="seikyusyo_cust_name_clear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_seikyusyo_custname_clear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 請求書番号 -->
+      <div class="flex-row-start">
+        <div class="item-title">請求書番号：</div>
+        <input id="seikyusyo_no" type="text" style="width: 240px;height:20px;font-size:20px;" 
+          onblur="seikyusyo_no_onblur();"
+          onclick="this.select();"></input>
+        <a id="seikyusyo_no_clear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+          onclick="click_seikyusyo_no_clear();">←戻す
+        </a>
+      </div>
+      <div style="height: 5px;"></div>
+
+      <!-- 請求書発行日付 -->
+      <div class="flex-row-start">
+        <div class="item-title">請求書発行日：</div>
+        <input id="seikyusyo_hako_day1" type="date" style="height:24px;font-size:16px;"></input>
+        <div id="seikyusyo_hako_day_span" style="margin: 0 10px;">～</div>
+        <input id="seikyusyo_hako_day2" type="date" style="height:24px;font-size:16px;"></input>
+        <input type="checkbox" id="seikyusyo_hako_day_none" name="seikyusyo_hako_day_none" 
+          style="transform: scale(1.5); margin: 5px;" onchange="mod_seikyusyo_hako_day_none('');">
+        <label id="label_seikyusyo_hako_day_none" for="seikyusyo_hako_day_none">指定しない</label>
+      </div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 100px;"></div>
+    
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div  class="actionbtn" style="height:30px; width:150px;"  onclick="getUriSeikyusyoPrintList();">検　索</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 売上請求書をダウンロードする -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_dl_seikyusyo" class="actionbtn" style="height:30px; width:250px;" 
+        onclick="dlUriSeikyusyo();">請求書一括印刷</div> 
+    </div>
+    <div style="width: 30px;"></div>
+
+    <!-- 売上CSVをダウンロードする -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;width: 200px;">
+      <div id="btn_dl_seikyusyo_siwake" 
+        class="actionbtn" style="height:30px; width:150px;margin-left: 10px;" 
+        onclick="getUriSiwakeData();">仕分CSV出力</div> 
+      <div id="btn_dl_seikyusyo_csv" 
+        class="actionbtn" style="height:30px; width:150px;margin-left: 10px;" 
+        onclick="dlUriSeikyusyoCsv();">全件CSV出力</div> 
+      <div id="btn_dl_brand_ranking" 
+        class="actionbtn" style="height:30px; width:150px;margin-left: 10px;" 
+        onclick="dlRankingListOut();">Ranking出力
+      </div> 
+    </div>
+    <!-- <div style="width: 100px;"></div> -->
+
+  </div>
+
+  <!-- 検索結果 -->
+  <div id="uriSeikyusyoPrintList" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+  
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script>
+  
+  // 請求書発行日付
+  var today_start = new Date();
+  var yyyy = today_start.getFullYear();
+  var mm = ("0" + (today_start.getMonth() + 1)).slice(-2);
+  var dd = ("0" + today_start.getDate()).slice(-2);
+
+  var today_before_n = new Date();
+  // today_before_n.setDate(today.getDate() - 60);//60日前
+  today_before_n.setMonth(today_start.getMonth() - 3);//3ヶ月前
+  var yyyy1 = today_before_n.getFullYear();
+  var mm1 = ("0" + (today_before_n.getMonth() + 1)).slice(-2);
+  var dd1 = ("0" + today_before_n.getDate()).slice(-2);
+  document.getElementById("seikyusyo_hako_day1").value = (yyyy1-0) + '-' + mm1 + '-' + dd1;
+
+  var today = new Date();
+  today.setMonth(today.getMonth() + 1);
+  var yyyy2 = today.getFullYear();
+  var mm2 = ("0" + today.getMonth()).slice(-2);
+  var dd2 = ("0" + today.getDate()).slice(-2);
+  document.getElementById("seikyusyo_hako_day2").value = yyyy2 + '-' + mm2 + '-' + dd2;
+
+  // 売上年月は初期指定しないとする
+  document.getElementById("uri_yyyymm_none").checked = false;
+  document.getElementById("uri_yyyymm").style.display=""; 
+  document.getElementById("btn_dl_seikyusyo").style.display=""; 
+  document.getElementById("uri_yyyymm").value = yyyy + '-' + mm;
+
+  // 請求書発行日付は初期指定しないとする
+  document.getElementById("seikyusyo_hako_day_none").checked = true;
+  document.getElementById("seikyusyo_hako_day1").style.display="none"; 
+  document.getElementById("seikyusyo_hako_day_span").style.display="none"; 
+  document.getElementById("seikyusyo_hako_day2").style.display="none"; 
+  
+
+  // 入金区分
+  var nyukin_kbn_list = JSON.parse(sessionStorage.getItem('nyukin_kbn_list'));
+  const id_nyukin_kbn = document.getElementById('nyukin_kbn');
+  nyukin_kbn_list.forEach(kbn => {
+    const option = document.createElement('option');
+    option.textContent = kbn.kbnname;
+    id_nyukin_kbn.appendChild(option);    
+  });
+
+</script>
+
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getUriSeikyusyoPrintList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+
+</html>

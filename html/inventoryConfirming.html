@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在庫確認</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+  <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css'>
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+        <div class="flexLayout just-content col00">
+          <div id="pageTitle"></div> 
+          <div class="flexLayout">
+            <div class="t-right f3 margin-r30">確認件数
+              <a id="inventoryConNum" class="fw-b f6"></a>件</div>
+            <div class="actionbtn" style="height:40px; width:150px;" 
+              onclick="getConfirmingList(-1);">最新状況を表示</div> 
+          </div>
+        </div>
+
+        <!-- Brand -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">Brand</div>
+          <a id="brand_cd" style="display: none;"></a>
+          <input id="brand" type="text" class="searchInput" 
+            onblur="confirmingList_clear_br_cd();"
+            onclick="this.select();"></input>
+          <a id="brandclear" class="actionbtn backBtn" style="background: #EC467E;"
+            onclick="getConfirmingList(-4);">←Reset</a>
+        </div>
+
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">顧客CD</div>
+          <input id="cust_cd" type="text" class="searchInput" 
+            onblur="getConfirmingList(-1);"
+            onclick="this.select();"></input>
+          <a id="custcdclear" class="actionbtn backBtn" style="background: #EC467E;"
+            onclick="getConfirmingList(-5);">←Reset</a>
+        </div>
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">顧客名称</div>
+          <input id="cust_name" type="text" class="searchInput" 
+            onblur="getConfirmingList(-1);"
+            onclick="this.select();"></input>
+          <a id="custnameclear" class="actionbtn backBtn" style="background: #EC467E;"
+            onclick="getConfirmingList(-6);">←Reset</a>
+        </div>
+
+        <!-- 注文番号 -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">注文番号</div>
+          <input id="order_no" type="text" class="searchInput" 
+            onblur="getConfirmingList(-1);"
+            onclick="this.select();"></input>
+          <a id="ordernoclear" class="actionbtn backBtn" style="background: #EC467E;"
+            onclick="getConfirmingList(-3);">←Reset</a>
+        </div>
+
+        <!-- 商品CD -->
+        <div class="inputArea" style="position: relative;">
+          <div class="item-title">商品ID</div>
+          <input id="item_cd" type="text" class="searchInput" 
+            onblur="getConfirmingList(-1);"
+            onclick="this.select();"></input>
+          <a id="itemcdclear" class="actionbtn backBtn" style="background: #EC467E;"
+            onclick="getConfirmingList(-2);">←Reset</a>
+        </div>
+
+        <div class="inputArea" style="width: 40%;">
+          <div class="flexLayout f1 margin-t10 layout-wrap" style="gap: 10px;">
+            <!-- 仕入先確認未完了のみを表示 -->
+            <div class="flexLayout align-center">
+              <input type="checkbox" id="siire_mikan_only" name="siire_mikan_only" 
+                style="transform: scale(1.2); margin-right: 5px;" onchange="siire_mikan_only();">
+              <label id="label_siire_mikan_only" for="siire_mikan_only">仕入先確認未完了のみを表示</label>
+            </div>
+            <div class="flexLayout align-center">
+              <input type="checkbox" id="cust_mi_open_only" name="cust_mi_open_only" 
+                style="transform: scale(1.2); margin-right: 5px;" onchange="cust_mi_open_only();">
+              <label id="label_cust_mi_open_only" for="cust_mi_open_only">顧客未公開のみを表示</label>
+            </div>
+            <div class="flexLayout align-center">
+              <input type="checkbox" id="kisyo_item_only" name="kisyo_item_only" 
+                style="transform: scale(1.2); margin-right: 5px;" onchange="kisyo_item_only();">
+              <label id="label_kisyo_item_only" for="kisyo_item_only">稀少品のみを表示</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flexLayout padding20 just-content col00">
+        <div class="f3">
+          <div id="jisyazaiko"></div>
+          <div id="yoyakuzaiko"></div>
+        </div>
+        <div class="flexLayout just-end">
+          <div id="siire_btn_list"></div>
+          <div id="siire_mail_btn_list"></div>
+        </div>
+      </div>
+
+      <!-- 検索結果 -->
+      <div class="col00 lg-table">
+        <div class="f2 stickyTable col00" id="confirminglist"></div>
+      </div>
+       
+    </div>
+  </div>
+</div>
+
+
+<!-- POP UP -->
+<input type="checkbox" id="pop-up">
+<div class="overlay">
+  <div class="window" id ="pop-up-window">
+    <label class="close" for="pop-up">×</label>
+    <div id="popuppage" class="flex-row-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+  </div>
+</div>
+
+
+<!-- POP UP -->
+<input type="checkbox" id="pop-up_progress">
+<div class="overlay_progress">
+  <div class="window_progress">
+    <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+  </div>
+</div>
+  
+  <!-- POP UP　MAIL送信用 -->
+  <input type="checkbox" id="pop-up_mail">
+  <div class="overlay_mail">
+    <div class="window_mail">
+      <label class="close" for="pop-up_mail">×</label>
+      <div id="popuppage_mail" class="flex-row-left" style="flex-wrap: wrap; line-height: 35px;font-size:18px;"></div>
+    </div>
+  </div>
+
+  <div style="height:100px;"></div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getConfirmingList","","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

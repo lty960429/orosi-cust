@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>発注書発行</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+  <div id="div_header"></div>
+  <div style="height:10px;"></div>
+
+  <div class="flex-row-start" 
+    style="align-items: flex-end; background-color: antiquewhite;padding:100px 20px 50px 280px;position: relative;">
+    <div style="position: absolute; right:20px; top:70px; z-index:98;">
+      <textarea id="hachu_biko" style="width:500px;max-width:800px;height:80px;color:red;line-height: 1.5;"
+        onblur="modHachuBiko();">■注意事項</textarea>
+    </div>
+
+    <div>
+      <!-- 仕入先 -->
+      <div class="item-title">仕入先CD：</div>
+      <input id="siire_cd" type="text" style="width: 180px;height:20px;font-size:20px;" onclick="this.select()"></input>
+      <a id="siireclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+        onclick="clearHachusyoHakoSiireCD();">←戻す
+      </a>
+      <!-- 仕入先名 -->
+      <div class="item-title">仕入先名：</div>
+      <input id="key_siire_name" type="text" style="width: 180px;height:20px;font-size:20px;" onclick="this.select()"></input>
+      <a id="siirenameclear" style="cursor: pointer;text-decoration: underline;color:blue;display: none;" 
+        onclick="clearHachusyoHakoSiireName();">←戻す
+      </a>
+      
+      <div style="height: 5px;"></div>
+      <!-- 発注合計金額 -->
+      <div id="siire_hackin_total" class="flex-row-start" style="font-weight: bold;"></div>
+      <div style="height: 5px;"></div>
+
+    </div>
+    <div style="width: 50px;"></div>
+
+    <!-- 検索 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">  
+      <div class="actionbtn" style="height:30px; width:150px;" onclick="getHacsyoHakoList('-1');">検　索</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 一時保存 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_hacsyo_hako_save" class="actionbtn" style="height:30px; width:150px;display: none;" 
+        onclick="hacsyo_hako('0');">一時保存</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 発注書Preview -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_hacsyo_hako_preview" class="actionbtn" style="height:30px; width:150px;display: none;" 
+        onclick="hacsyo_hako('9');">Preview</div> 
+    </div>
+    <div style="width: 100px;"></div>
+
+    <!-- 発注書発行 -->
+    <div style="display: flex; justify-content: flex-start;align-items: flex-end;flex-wrap: wrap;gap: 20px 20px;">
+      <div id="btn_hacsyo_hako" class="actionbtn" style="display:none; height:30px; width:150px;" onclick="hacsyo_hako('1');">発注書発行</div> 
+    </div>
+  </div>
+
+  
+
+  <!-- 検索結果 -->
+  <div id="hacsyoHakolist" style="padding:0px 20px 50px 260px;"></div>
+  <div style="height: 100px;"></div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window_progress">
+      <div id="popuppage" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_detail">
+  <div class="overlay_detail">
+    <div class="window_detail">
+      <label class="close" for="pop-up_detail">×</label>
+      <div id="popuppage_detail" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+      <p><br></p>
+      
+    </div>
+  </div>
+  
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP　MAIL送信用 -->
+  <input type="checkbox" id="pop-up_mail">
+  <div class="overlay_mail">
+    <div class="window_mail">
+      <label class="close" for="pop-up_mail">×</label>
+      <div id="popuppage_mail" class="flex-row-left" style="flex-wrap: wrap; line-height: 35px;font-size:18px;"></div>
+    </div>
+  </div>
+
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getHacsyoHakoList","0","");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>

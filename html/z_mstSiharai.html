@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>経費支払先登録</title>
+  <link rel="icon" type="image/png" href="../img/site_icon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/style_2.css">
+
+</head>
+
+<body>
+  <div id="div_header"></div>
+
+  <div class="flexLayout layout-wrap col00 mx-auto" style="padding:75px 00px 50px 260px;">
+    <div id="siderbar-placeholder" class="lg-sidebar flexLayout layout-wrap mx-auto align-start">
+      <div class="col00 bg-light-g flexLayout padding20 just-between align-center">
+        <div class="col00 bg-light-g flexLayout layout-wrap padding20 align-center">
+          <div class="inputArea" style="width: 200px;">
+            <label class="col40 f0 margin-t10 fw-7">支払先名</label>
+            <input id="key_si_name" type="text" class="searchInput">
+          </div>
+  
+          <div class="inputArea flexLayout just-end align-center" 
+            style="padding-top: 15px;">
+            <button onclick="mstsiharailist_search();" type="submit"
+              class="actionbtn" style="cursor:pointer;">検索</button>
+            <a onclick="reset_mstsiharai_list()" 
+              class="btn link" style="margin-left:0.5rem;">Reset</a>
+          </div>
+        </div>
+
+        <div class="flexLayout just-end margin-t10 margin-l10" style="width: 150px; gap:10px;">
+          <div class="actionbtn" onclick="mstsiharailist_detail(-1);">新規登録</div> 
+        </div>
+      </div>  
+    </div>
+    <div class="lg-content">
+      <div class="page-layout">
+        <!-- 検索結果 -->
+        <div class="col00 lg-table">
+          <table id="mstsiharailist" class="f2 stickyTable col00"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up">
+  <div class="overlay">
+    <div class="window">
+      <label class="close" for="pop-up">×</label>
+      <div id="popuppage" class="flex-col-start" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+
+  <!-- POP UP -->
+  <input type="checkbox" id="pop-up_progress">
+  <div class="overlay_progress">
+    <div class="window_progress">
+      <div id="popuppage_progress" class="flex-row-center" style="flex-wrap: wrap; line-height: 35px;"></div>
+    </div>
+  </div>
+  
+  <a href="#" class="gotop">TOPへ</a>
+</body>
+
+<footer>
+  <div id="div_footer"></div>
+</footer>
+
+<script type="text/javascript" src="../js/sitesdk.js"></script>
+<script type="text/javascript">checkLogin("getMstSiharai", "", "");</script>
+<script type="text/javascript">setHeader();</script>
+<script type="text/javascript">setFooter();</script>
+
+</html>
