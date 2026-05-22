@@ -1,0 +1,8 @@
+{
+  "name": "orosiceshi",
+  "installCommand": "",
+  "buildCommand": "",
+  "assets": {
+    "directory": "./"
+  }
+}
